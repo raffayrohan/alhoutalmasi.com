@@ -80,3 +80,106 @@ language switcher, mobile menu, and Rohan checks the design on a real phone.
   - diamondwhale.higgsfield.app (client sample) — "Design, Build, Care" studio triptych, reworded in our own Arabic/English.
 - **Photo slots:** unchanged v3 system — no stock photos anywhere; Rohan's Drive photos drop
   into the labelled slots (hero 1600×1000, service cards 800×500, studio 1200×800, band 1600×900).
+
+## v4.1 (2026-12-11) — performance fix + Maps + reviews marquee
+- Lag fix: cursor glow, 3D tilt, magnetic buttons and all per-mousemove JS removed; only transform/opacity
+  animations remain (one 22s hero wave, one 3s opacity-only WhatsApp pulse); backdrop-filter removed;
+  scroll handler rAF-throttled; reveal is opacity + 12px once.
+- Fixed: language switcher no longer clipped (flex-shrink:0, current language is a span, not a dead "#"
+  link); ALL en/ links now stay inside /en/ (240 links fixed); form step change scrolls the form into
+  view instead of jumping to the footer; header is one line at desktop (shorter nav labels, 1440px bar,
+  hamburger below 1100px); floating buttons fade out near the footer; scroll-margin-top: 88px on
+  sections/headings so anchors never hide under the sticky header.
+- Maps: Google Maps embed (cid 9659382004565307437, lazy, HTTPS) on contact (already), homepage visit
+  section and About page, each with a text-link fallback.
+- Reviews marquee (homepage + About, AR + EN): CSS transform-only scroll, pauses on hover and on
+  click (toggle button + click on track; review links still navigate). Content is ONLY the verified
+  Google rating breakdown (4.8 stars, 49 reviews: 45x 5-star, 2x 4-star, 1x 2-star, 1x 1-star,
+  verified live from GBP 2026-12-11). NO individual reviewer names/comments were verifiable live
+  (Maps page returns no extractable text; web search returns no review text), so none are shown —
+  the marquee links out to read all 49 reviews on Google Maps. Do not add reviewer quotes without
+  verifying them against GBP first.
+- Security: no http:// resources (only SVG/sitemap xmlns strings, not fetches), no secrets/keys,
+  no innerHTML/eval/fetch/storage; form data goes only via wa.me link; all target=_blank links
+  carry rel="noopener"; Fonts + Maps are HTTPS.
+
+## v4.2 (2026-12-11) — estimator, area pages, Instagram, lightbox, GSC, review schema
+- **Pool cost estimator** (homepage + pools, AR + EN, `#estimator`): pool type (overflow/infinity/
+  skimmer) + NEW shape selector (rectangle/freeform/plunge) + length x width (m) + extras (fountain,
+  sauna, landscaping). Shows NO price anywhere — only a summary ("Your Estimate Request" /
+  "طلب التقدير الخاص بك") with type, shape, size, area in m² and extras. The send button prefills
+  the multi-step quote form on the same page (resets it, selects the matching services, puts the
+  summary in the notes field, scrolls the form into view) or, on the pools page (no form there),
+  navigates to `contact.html?services=pools,...&est=<summary>` and the form reads `services` +
+  `est` from the URL on load. The summary text (incl. shape) flows into the WhatsApp message as
+  the Notes line. Area is computed live from the user's own length x width.
+- **Madinah area pages** (AR + EN, in sitemap + footer "Areas We Serve" column on every page +
+  pools related links): `qurban.html`, `al-awali.html`, `al-aziziyah.html`, `quba.html` (+ `en/`
+  versions). Real Madinah district names only; unique copy per area, no invented addresses,
+  projects or stats. Each page: hero, intro, 6 services, why-us, FAQ, related areas, CTA.
+  JSON-LD on every page now carries `"areaServed"` (Qurban, Al-Awali, Al-Aziziyah, Quba, Madinah).
+- **Instagram section** (homepage + About, AR + EN): follow button + link to
+  https://www.instagram.com/whale_pools_2021 and 6 square placeholder slots (800x800,
+  `instagram-1.jpg` ... `instagram-6.jpg`) for real account posts when they arrive. NO fake posts,
+  no scraping, no embedded feed.
+- **Gallery lightbox** (homepage gallery + projects page, AR + EN): click any gallery photo slot
+  (or Enter/Space when focused) to open a large view; prev/next buttons, Esc to close, arrow keys,
+  swipe on touch, click backdrop to close, focus returns to the slot. Works with placeholder slots
+  now (shows the slot label + "client photo will be added here") and real photos later (shows the
+  actual image when a slot's `src` is a real file). Vanilla JS only, transform/opacity only.
+- **Sitemap / robots / GSC:** `sitemap.xml` regenerated — all 28 pages (20 + 8 area pages),
+  `lastmod 2026-12-11`. `robots.txt` unchanged and correct (`Allow: /` + sitemap URL).
+  Google Search Console submission checklist (needs Rohan's Google account — do NOT submit
+  from here): 1) sign in to search.google.com/search-console with the account that owns the
+  site; 2) Add property -> URL prefix `https://alhoutalmasi.com/`; 3) verify ownership via the
+  HTML file method (download the verification file, add it to the repo root, push, click Verify)
+  or the DNS TXT method in Porkbun; 4) Sitemaps -> submit `https://alhoutalmasi.com/sitemap.xml`;
+  5) check Coverage after 1-2 days and request indexing for the homepage + area pages if needed.
+- **Review schema:** `AggregateRating` (ratingValue 4.8, reviewCount 49) already present in the
+  LocalBusiness JSON-LD on every page — verified, kept, no change. NO individual `Review` objects
+  in schema: zero individual reviews were verifiable live with exact name/comment (see v4.1 note),
+  so none were added. Add a `Review` object only after verifying a real reviewer's exact
+  name + comment + stars against GBP.
+
+## v4.3 (2026-12-11) — comparison table, before/after slider, video hero, quote bar, timeline, trust wall
+- **Pool type comparison table** (pools page + homepage, AR + EN): Overflow vs Infinity vs
+  Skimmer, rows: Look, Best for, Maintenance, Water flow. General known differences only —
+  no prices, no invented specs. CTA to the quote form under the table. Horizontally scrollable
+  on small screens.
+- **Before/after slider** (homepage + projects, AR + EN): drag handle (pointer events), buttons
+  (More Before / Middle / More After), keyboard (arrows/Home/End, role="slider"), touch swipe.
+  Uses a CSS `--ba-x` variable + clip-path (transform/opacity only, no per-frame JS). Slots only
+  until Drive pics arrive: `before-pool.jpg` / `after-pool.jpg` (1600x1000), clearly labelled.
+- **Video hero slot** (homepage, AR + EN): `<video class="hero-video" hidden muted loop
+  playsinline preload="none" data-video="images/hero-video.mp4">` placed over the hero photo
+  slot (absolute, same frame). Until a video arrives the hero is unchanged. To activate: save the
+  video as `images/hero-video.mp4`, set `src="images/hero-video.mp4"` on the video tag (on the
+  English homepage use `src="../images/hero-video.mp4"`), remove
+  the `hidden` attribute. JS auto-pauses the video when it scrolls off-screen or the tab is
+  hidden (no-op until a src exists). VIDEO SPEC: MP4 (H.264), 1920x1080 recommended, under 5 MB,
+  under 30 seconds, muted by design (autoplay-friendly), no audio track needed; the hero photo
+  slot image stays as the visual fallback/poster.
+- **Sticky mobile quote bar** (all pages, mobile only, max-width 860px): fixed bottom bar with
+  "Get a Quote / اطلب عرض سعر" (links to contact) + WhatsApp button. On mobile the floating
+  WhatsApp/call buttons and the back-to-top button move up (bottom 78px) and the body gets
+  64px bottom padding, so the bar never covers footer content or the floating buttons.
+- **Process timeline with photo slots** (homepage + About, AR + EN): the Design -> Build ->
+  Handover process now has a photo slot per step (survey/design/build/handover, 800x500,
+  `step-survey.jpg` ... `step-handover.jpg`) — slots only until pics arrive. About page got the
+  full 4-step timeline section; homepage steps were extended in place.
+- **Trust wall** (every page, right under the header): one slim strip — 4.8 stars / 49 Google
+  reviews, 10-year warranty, Madinah, free survey. Verified claims only, no invented numbers.
+
+## Animation set (final, v4.1-v4.3 — transform/opacity only)
+- Hero entrance: opacity + translateY(12px), 0.6s ease-out, once.
+- Scroll reveal: opacity + translateY(12px), 0.6s ease-out, once, unobserved after.
+- Hover: translateY(-4px) + border-color, 0.25s ease-out (cards, buttons, chips, type cards).
+- Counters: rAF, once, 900ms.
+- Hero wave: translateX only, 22s, infinite (one layer).
+- WhatsApp pulse: opacity only, 3s, infinite (one ring).
+- Reviews marquee: translateX only, 38s, infinite; pauses on hover and click.
+- Before/after handle: clip-path via CSS variable (no animation loop).
+- Lightbox: opacity only, 0.3s ease-out.
+- No backdrop-filter, no blur, no box-shadow animation, no background-position animation,
+  no per-mousemove JS, no will-change left in code. `prefers-reduced-motion` disables all
+  animations.

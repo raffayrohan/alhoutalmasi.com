@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://alhoutalmasi.com/about.html</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://alhoutalmasi.com/al-awali.html</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://alhoutalmasi.com/al-aziziyah.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://alhoutalmasi.com/contact.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://alhoutalmasi.com/en/about.html</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://alhoutalmasi.com/en/al-awali.html</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://alhoutalmasi.com/en/al-aziziyah.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://alhoutalmasi.com/en/contact.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://alhoutalmasi.com/en/equipment.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://alhoutalmasi.com/en/fountains.html</loc><lastmod>2026-12-11</lastmod></url>
@@ -11,6 +15,8 @@
 <url><loc>https://alhoutalmasi.com/en/maintenance.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://alhoutalmasi.com/en/pools.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://alhoutalmasi.com/en/projects.html</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://alhoutalmasi.com/en/quba.html</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://alhoutalmasi.com/en/qurban.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://alhoutalmasi.com/en/sauna-steam.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://alhoutalmasi.com/equipment.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://alhoutalmasi.com/fountains.html</loc><lastmod>2026-12-11</lastmod></url>
@@ -19,5 +25,7 @@
 <url><loc>https://alhoutalmasi.com/maintenance.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://alhoutalmasi.com/pools.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://alhoutalmasi.com/projects.html</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://alhoutalmasi.com/quba.html</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://alhoutalmasi.com/qurban.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://alhoutalmasi.com/sauna-steam.html</loc><lastmod>2026-12-11</lastmod></url>
 </urlset>
