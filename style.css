@@ -841,3 +841,13 @@ img,video,svg{max-width:100%}
   .quiz-step-label{font-size:.9rem}
   .potm-badge{font-size:.82rem;padding:6px 12px}
 }
+
+/* v6.9 PageSpeed CLS: reserve hero height so the Cairo/Tajawal font swap does not push below-fold content (font swap changes text height by ~5-10%) */
+.hero{min-height:640px}
+@media(max-width:960px){.hero{min-height:760px}}
+@media(max-width:640px){.hero{min-height:820px}}
+
+/* v6.9b: hero text readable over bright video frames (shadow, overlay untouched) */
+.hero h1,.hero p.lead{text-shadow:0 2px 12px rgba(0,0,0,.65),0 1px 3px rgba(0,0,0,.8)}
+/* v6.9b: footer headings — v6.6 changed footer h4 to h3, but the CSS only styled h4, so h3s fell back to navy-on-navy; light gold on dark footer */
+footer h3,footer h4{color:var(--gold2)}
