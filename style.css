@@ -475,9 +475,6 @@ form.quote .opt{font-weight:400;color:var(--muted);font-size:.88rem}
 .rev-card.cta{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--navy);border-color:var(--navy)}
 .rev-card.cta b{color:#fff;font-family:var(--font-h);font-size:1.15rem}
 .rev-card.cta a{color:var(--gold2);font-weight:700}
-.marquee-controls{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:22px}
-.marquee-toggle{border:1.5px solid var(--navy);background:#fff;border-radius:999px;padding:9px 20px;font-weight:700;font-family:var(--font-h);cursor:pointer;color:var(--navy);transition:background .25s,color .25s}
-.marquee-toggle:hover{background:var(--navy);color:#fff}
 .map-fallback{margin-top:10px;font-size:.92rem;text-align:center}
 .map-fallback a{color:var(--aqua-d);font-weight:700}
 @media(max-width:640px){.rev-card{flex-basis:260px}}
@@ -595,7 +592,7 @@ form.quote .opt{font-weight:400;color:var(--muted);font-size:.88rem}
 .sec-head.reveal.in h2:after{transform:scaleX(1)}
 .g-item{transition:transform .3s ease-out,box-shadow .3s ease-out}
 .g-item:hover{transform:scale(1.02)}
-.btn:active,.cta:active,.more:active,.marquee-toggle:active,.ba-btns button:active{transform:translateY(1px)}
+.btn:active,.cta:active,.more:active,.ba-btns button:active{transform:translateY(1px)}
 .btn-gold{position:relative;overflow:hidden}
 /* ---- v5: button alignment (consistent height/padding everywhere) ---- */
 .btn,.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 26px;text-align:center}
