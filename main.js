@@ -86,15 +86,10 @@ if("IntersectionObserver" in window&&!reduce){
 
 /* ---------- animated counters: once, rAF, no layout thrash ---------- */
 function animateCount(el){
-  var t=parseFloat(el.getAttribute("data-count")),dec=parseInt(el.getAttribute("data-dec")||"0",10),dur=900,st=null;
-  if(reduce){el.textContent=t.toFixed(dec);return;}
-  function step(ts){
-    if(!st)st=ts;
-    var p=Math.min((ts-st)/dur,1),e=1-Math.pow(1-p,3);
-    el.textContent=(t*e).toFixed(dec);
-    if(p<1)requestAnimationFrame(step);
-  }
-  requestAnimationFrame(step);
+  /* v6.7: no count-up — screenshots caught mid-animation values (4.4/45).
+     The final value is already in the HTML; just make sure it is exact. */
+  var t=parseFloat(el.getAttribute("data-count")),dec=parseInt(el.getAttribute("data-dec")||"0",10);
+  el.textContent=t.toFixed(dec);
 }
 var counters=$$("[data-count]");
 if("IntersectionObserver" in window){
@@ -149,10 +144,6 @@ $$("[data-marquee]").forEach(function(mq){
       if(label)btn.textContent=label;
     }
   }
-  mq.addEventListener("click",function(e){
-    if(e.target.closest("a"))return; /* let review links navigate */
-    setPaused(!mq.classList.contains("paused"));
-  });
   if(btn)btn.addEventListener("click",function(){setPaused(!mq.classList.contains("paused"));});
 });
 
@@ -171,6 +162,7 @@ $$("[data-quote-form]").forEach(function(form){
       cityEl=$(".ms-city",form),
       addrEl=$(".ms-addr",form),
       msgEl=$(".ms-msg",form),
+      emailEl=$(".ms-email",form),
       doneBox=$(".ms-done",form),
       cur=1;
   function sel(){return opts.filter(function(o){return o.classList.contains("sel");});}
@@ -239,7 +231,8 @@ $$("[data-quote-form]").forEach(function(form){
        "Phone: "+phone.value.trim(),
        "Name: "+nameEl.value.trim(),
        "City / District: "+cityEl.value.trim()];
-    var a=(addrEl.value||"").trim(),m=(msgEl.value||"").trim();
+    var a=(addrEl.value||"").trim(),m=(msgEl.value||"").trim(),em=(emailEl.value||"").trim();
+    if(em)lines.push(isAr?"البريد الإلكتروني: "+em:"Email: "+em);
     if(a)lines.push(isAr?"العنوان: "+a:"Address: "+a);
     if(m)lines.push(isAr?"ملاحظات: "+m:"Notes: "+m);
     window.open("https://wa.me/966546565214?text="+encodeURIComponent(lines.join("\n")),"_blank");
@@ -264,8 +257,9 @@ $$("[data-quote-form]").forEach(function(form){
   var est=document.querySelector("[data-estimator]");
   if(!est)return;
   var isAr=est.getAttribute("data-lang")==="ar";
-  var len=est.querySelector(".est-len"),wid=est.querySelector(".est-wid");
-  var areaVal=est.querySelector(".est-area-val"),sumText=est.querySelector(".est-sum-text");
+  var len=est.querySelector(".est-len"),wid=est.querySelector(".est-wid"),dep=est.querySelector(".est-dep");
+  var areaVal=est.querySelector(".est-area-val"),sumText=est.querySelector(".est-sum-text"),
+      clampNote=est.querySelector(".est-clamp-note");
   var send=est.querySelector(".est-send");
   var unit=isAr?" م":" m",unit2=isAr?" م²":" m²",sep=isAr?"، ":", ";
   function clamp(v,min,max){v=parseFloat(v);if(isNaN(v))v=min;return Math.min(max,Math.max(min,v));}
@@ -274,14 +268,27 @@ $$("[data-quote-form]").forEach(function(form){
     var tLabel=type?type.getAttribute("data-label"):"";
     var shape=est.querySelector('input[name="est-shape"]:checked');
     var sLabel=shape?shape.getAttribute("data-label"):"";
-    var l=clamp(len.value,3,30),w=clamp(wid.value,2,15);
+    var rawL=parseFloat(len.value),rawW=parseFloat(wid.value),rawD=dep?parseFloat(dep.value):1.5;
+    var l=clamp(len.value,3,30),w=clamp(wid.value,2,15),d=dep?clamp(dep.value,0.8,3):1.5;
     var area=Math.round(l*w*10)/10;
+    var vol=Math.round(area*d*10)/10;
     var extras=[];
     est.querySelectorAll('.est-extra input:checked').forEach(function(c){extras.push(c.getAttribute("data-label"));});
     var noEx=isAr?"بدون إضافات":"No extras";
-    sumText.textContent=tLabel+(sLabel?" — "+sLabel:"")+" — "+l+unit+" × "+w+unit+" ("+area+unit2+") — "+(extras.length?extras.join(sep):noEx);
+    var volTxt=isAr?("، ≈"+vol+" م³ ماء بعمق "+d+" م"):(", ≈"+vol+" m³ water at "+d+" m depth");
+    sumText.textContent=tLabel+(sLabel?" — "+sLabel:"")+" — "+l+unit+" × "+w+unit+" ("+area+unit2+volTxt+") — "+(extras.length?extras.join(sep):noEx);
     if(areaVal)areaVal.textContent=area+unit2;
-    return {type:type?type.value:"",tLabel:tLabel,l:l,w:w,area:area,extras:extras};
+    var volVal=est.querySelector(".est-vol-val");
+    if(volVal)volVal.textContent=vol+(isAr?" م³":" m³");
+    if(clampNote){
+      var msgs=[];
+      if(!isNaN(rawL)&&rawL!==l)msgs.push(isAr?"الطول الأقصى 30 م":"max length 30 m");
+      if(!isNaN(rawW)&&rawW!==w)msgs.push(isAr?"العرض الأقصى 15 م":"max width 15 m");
+      if(dep&&!isNaN(rawD)&&rawD!==d)msgs.push(isAr?"العمق الأقصى 3 م":"max depth 3 m");
+      if(msgs.length){clampNote.textContent=(isAr?"ملاحظة: تم تعديل القيمة المدخلة — ":"Note: your value was adjusted — ")+msgs.join(isAr?"، ":", ");clampNote.hidden=false;}
+      else{clampNote.hidden=true;}
+    }
+    return {type:type?type.value:"",tLabel:tLabel,l:l,w:w,d:d,area:area,vol:vol,extras:extras};
   }
   function syncSel(){
     est.querySelectorAll(".est-type").forEach(function(l){
@@ -337,14 +344,14 @@ $$("[data-quote-form]").forEach(function(form){
     var fc=item.querySelector("figcaption");
     var src=im?(im.getAttribute("data-full")||im.getAttribute("src")):"";
     var real=src&&src.indexOf("data:")!==0;
-    return {src:real?src:null,alt:im?im.getAttribute("alt"):"",cap:fc?fc.textContent.trim():""};
+    return {src:real?src:null,alt:im?im.getAttribute("alt"):"",cap:fc?Array.prototype.slice.call(fc.querySelectorAll("b,span,i")).map(function(e){return e.textContent.trim();}).filter(Boolean).join(" "):""};
   }
   function show(i){
     cur=(i+items.length)%items.length;
     var d=data(items[cur]);
     if(d.src){img.src=d.src;img.alt=d.alt;img.style.display="";empty.hidden=true;}
     else{img.removeAttribute("src");img.style.display="none";empty.hidden=false;emptyTxt.textContent=d.alt||"";}
-    cap.textContent=(d.cap||d.alt||"")+(d.src?"":(isAr?" — صورة العميل ستُضاف هنا":" — client photo will be added here"));
+    cap.textContent=(d.cap||d.alt||"");
     count.textContent=(cur+1)+" / "+items.length;
   }
   function visibleItems(){return Array.prototype.slice.call(document.querySelectorAll(".g-item:not(.hide):not(.pg-hide)"));}
@@ -476,15 +483,31 @@ $$("[data-quote-form]").forEach(function(form){
   var wid=document.getElementById('viz-wid'),dep=document.getElementById('viz-dep'),
       pool=document.getElementById('viz-pool'),lt=document.getElementById('viz-len-t'),
       wt=document.getElementById('viz-wid-t'),out=document.getElementById('viz-out'),
-      wa=document.getElementById('viz-wa'),
+      wa=document.getElementById('viz-wa'),note=document.getElementById('viz-note'),
       ar=document.documentElement.lang==='ar';
   function upd(){
-    var L=Math.max(2,Math.min(25,parseFloat(len.value)||8)),
-        W=Math.max(2,Math.min(15,parseFloat(wid.value)||4)),
-        D=Math.max(0.8,Math.min(3,parseFloat(dep.value)||1.5));
+    var rawL=parseFloat(len.value),rawW=parseFloat(wid.value),rawD=parseFloat(dep.value);
+    var L=Math.max(2,Math.min(25,rawL||8)),
+        W=Math.max(2,Math.min(15,rawW||4)),
+        D=Math.max(0.8,Math.min(3,rawD||1.5));
     var pw=40+ (L/25)*260, ph=30+(W/15)*110;
     pool.setAttribute('x',String(200-pw/2));pool.setAttribute('y',String(125-ph/2));
     pool.setAttribute('width',String(pw));pool.setAttribute('height',String(ph));
+    /* v6.7: shape selector redraws the pool — rectangle (square corners),
+       freeform (fully rounded, organic), plunge (small, soft corners). */
+    var shapeEl=document.querySelector('input[name="viz-shape"]:checked');
+    var shape=shapeEl?shapeEl.value:'rectangle';
+    if(shape==='freeform'){pool.setAttribute('rx',String(Math.max(24,Math.round(ph/2))));}
+    else if(shape==='plunge'){pool.setAttribute('rx','26');}
+    else{pool.setAttribute('rx','12');}
+    if(note){
+      var msgs=[];
+      if(!isNaN(rawL)&&(rawL<2||rawL>25))msgs.push(ar?'الطول 2–25 م':'length 2–25 m');
+      if(!isNaN(rawW)&&(rawW<2||rawW>15))msgs.push(ar?'العرض 2–15 م':'width 2–15 m');
+      if(!isNaN(rawD)&&(rawD<0.8||rawD>3))msgs.push(ar?'العمق 0.8–3 م':'depth 0.8–3 m');
+      if(msgs.length){note.textContent=(ar?'ملاحظة: تم تعديل المقاس إلى الحد المسموح — ':'Note: size adjusted to the allowed range — ')+msgs.join(ar?'، ':', ');note.hidden=false;}
+      else{note.hidden=true;}
+    }
     var u=ar?' م':' m';
     lt.textContent=L+u; wt.textContent=W+u;
     var area=(L*W).toFixed(1), vol=(L*W*D).toFixed(1);
@@ -495,6 +518,12 @@ $$("[data-quote-form]").forEach(function(form){
     wa.href='https://wa.me/966546565214?text='+encodeURIComponent(msg);
   }
   [len,wid,dep].forEach(function(el){el.addEventListener('input',upd);});
+  Array.prototype.slice.call(document.querySelectorAll('input[name="viz-shape"]')).forEach(function(el){el.addEventListener('change',upd);});
+  Array.prototype.slice.call(document.querySelectorAll('.viz-shapes .est-type')).forEach(function(l){
+    l.addEventListener('click',function(){
+      document.querySelectorAll('.viz-shapes .est-type').forEach(function(x){x.classList.toggle('sel',x===l);});
+    });
+  });
   upd();
 })();
 /* ---- v5: maintenance reminder -> WhatsApp (no backend storage) ---- */
@@ -509,4 +538,14 @@ $$("[data-quote-form]").forEach(function(form){
               :('Hello, I am '+name+', WhatsApp: '+ph+' — I would like a periodic pool maintenance reminder.');
     window.open('https://wa.me/966546565214?text='+encodeURIComponent(msg),'_blank','noopener');
   });
+})();
+
+/* ---- v6.7: seasonal banner follows the calendar ---- */
+(function(){
+  var b=document.querySelector('.season-banner b');
+  if(!b)return;
+  var m=new Date().getMonth()+1, ar=document.documentElement.lang==='ar';
+  if(m>=3&&m<=9){
+    b.textContent=ar?'☀️ موسم الصيف — احجز معاينتك المجانية مبكراً':'☀️ Summer season — book your free survey early';
+  }
 })();
