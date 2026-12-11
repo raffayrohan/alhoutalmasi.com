@@ -850,11 +850,7 @@ section:not(.navy) .stars{color:#8A6D2B}
   .season-banner b{font-size:.85rem;white-space:nowrap}
   .season-banner a{display:none}
 }
-/* B8: trust-list mobile scroll row — snap to clean item boundaries so first paint starts on a full chip, never mid-word. Reviews marquee already loops seamlessly (15+15 duplicated cards in .marquee-set, -50% shift), no change needed there. */
-@media(max-width:640px){
-  .trust-list{scroll-snap-type:x mandatory;scroll-padding-inline-start:14px}
-  .trust-list li{scroll-snap-align:start}
-}
+/* B8 (superseded by v7.1): scroll-snap removed — the trust-list is now a true seamless marquee (duplicated 4+4 items, one-copy translate), so snap on an animated track is meaningless. */
 /* B9: quiz (.ms-opt, shared with .quiz-opt buttons) + estimator (.est-type) cards — tighter on phones so a one-word option is not a tall empty card. No .est-shape class exists; .viz-shapes reuses .est-type. */
 @media(max-width:640px){
   .ms-opt{padding:10px 12px;gap:0}
@@ -873,3 +869,57 @@ h1,h2{text-wrap:balance}
 footer .cols{grid-template-columns:1.2fr .9fr 1.5fr .8fr}
 @media(max-width:960px){footer .cols{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){footer .cols{grid-template-columns:1fr}}
+
+/* ---- v7.1: small mobile fixes (Rohan 2026-12-11 14:47; recheck 360/390px) ---- */
+/* Fix 1: sticky bar covered a hero trust pill at first paint. Root cause is NOT
+   padding-bottom (it sits below .stats, ~150px under the pills, so raising it cannot
+   move them). The hero stack above the pills was ~220px too tall: the 4 pills wrapped
+   to 4 rows (~302px) and the 2 CTA buttons stacked to 2 rows (108px). Compacted:
+   pills become a 2x2 grid (~186px), CTAs share one row at natural widths (48px),
+   pad-top 40->32, h1 margins 26->20, lead margin 28->16, strip margin 34->20.
+   Measured model: pills bottom moves from ~738px to ~522px inside the hero (360px);
+   with the ~115px header+banner+wall above the hero, the last pill clears the
+   ~60px sticky bar (top edge ~740px @360x800, ~784px @390x844) by ~100px+. */
+/* Duplicated trust items are marquee-only: hidden on desktop (where the strip is a
+   static row and a second copy would show as a duplicate row), shown on phones. */
+.trust-list li[aria-hidden="true"]{display:none}
+@media(max-width:640px){
+  .hero .container{padding-top:32px}
+  .hero h1{margin-top:8px;margin-bottom:12px}
+  .hero p.lead{margin-bottom:16px}
+  .hero-cta .btn{width:auto;flex:1 1 auto;padding:12px 10px;font-size:.92rem}
+  .trust-strip{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .trust-strip .t-tile{padding:8px 12px;align-items:center;text-align:center}
+  /* Fix 2: trust-wall becomes a true seamless marquee (was a scroll row + snap; the
+     left-edge word was sliced at rest). Items duplicated 4+4 in the HTML on all 28
+     pages that carry a trust-wall (not just the homepages: the same <=640px rule
+     governs every page, and a single-copy page would show empty space under the
+     animation). Track is width:max-content, gap:0, items spaced by li padding, so a
+     translate of exactly one copy width is seamless. Direction-aware: AR pages are
+     RTL, so the loop moves right (+50%); EN pages are LTR, so it moves left (-50%).
+     Both copies are byte-identical (duplicates carry aria-hidden only), so the two
+     halves are exactly equal width. */
+  .trust-wall{overflow:hidden}
+  .trust-wall .container{padding:0}
+  .trust-list{display:flex;flex-wrap:nowrap;justify-content:flex-start;width:max-content;gap:0;padding:0;overflow:visible;animation:trust-marquee-rtl 30s linear infinite}
+  [dir="ltr"] .trust-list{animation-name:trust-marquee-ltr}
+  .trust-list li{flex:0 0 auto;white-space:nowrap;padding:0 18px}
+  .trust-list li[aria-hidden="true"]{display:flex}
+  /* Fix 4: pin the Why + warranty intros to full width on phones. Structurally they
+     already collapse to one column at <=960px (.split and .warranty are 1fr there)
+     with no max-width on the <p>s, so the reported "narrow column" could not be
+     reproduced from the CSS; the only real narrowing was the warranty card's 38px
+     padding (256px text width at 360px), trimmed here to 18px (~296px). */
+  .split p,.w-body p{max-width:none}
+  .warranty{padding:22px 18px}
+}
+@keyframes trust-marquee-rtl{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@keyframes trust-marquee-ltr{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* Reduced motion: the global rule already neutralises animations; let users scroll the strip instead of a static cut-off row. */
+@media (prefers-reduced-motion:reduce){
+  .trust-wall{overflow-x:auto}
+}
+/* Quiz heading: the -0.01em letter-spacing on h1/h2 can tighten joined Arabic
+   letterforms (the tight "مسبحك" at 390px); neutralise it. Latin headings lose an
+   imperceptible tightening. */
+h1,h2{letter-spacing:0}
