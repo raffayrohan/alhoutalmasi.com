@@ -349,7 +349,8 @@ $$("[data-quote-form]").forEach(function(form){
     var qs=new URLSearchParams();
     qs.set("services",services.join(","));
     qs.set("est",sumText.textContent);
-    window.location.href="contact.html?"+qs.toString();
+    var cBase=location.pathname.indexOf("/en/")===0?"/en/contact/?":"/contact/?";
+    window.location.href=cBase+qs.toString();
   });
   syncSel();
 })();

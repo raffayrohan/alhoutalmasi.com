@@ -7,7 +7,7 @@ photos later; see "Adding client photos" below.
 
 ## Structure
 - Arabic (default, RTL): 10 pages at root — `index, pools, equipment, fountains,
-  sauna-steam, maintenance, landscape-mist, projects, about, contact.html`
+  sauna-steam, maintenance, landscape-mist, projects, about, contact/`
 - English (LTR): same 10 pages under `en/` — language switcher (العربية | English)
   on every page links to the matching page in the other language.
 - Shared: `style.css` (v3, ~27 KB), `main.js` (v3, ~5.2 KB vanilla, no libraries),
@@ -60,7 +60,7 @@ language switcher, mobile menu, and Rohan checks the design on a real phone.
   (+ optional address/notes). Submit builds a WhatsApp message and opens
   wa.me/966546565214. No backend, no email, no prices anywhere — every price mention is
   "اطلب عرض سعر / Get a Quote". Service-page CTAs preselect the service
-  (`contact.html?service=pools` etc.). The NAP business info stays as a separate
+  (`contact/?service=pools` etc.). The NAP business info stays as a separate
   contact-info panel on the contact page — it is NOT the form.
 - **Warranty SEO section** (homepage + pools, AR + EN): 10-year warranty on finishes and
   leakage, Madinah pool keywords, checklist + "terms agreed in writing" note.
@@ -110,11 +110,11 @@ language switcher, mobile menu, and Rohan checks the design on a real phone.
   "طلب التقدير الخاص بك") with type, shape, size, area in m² and extras. The send button prefills
   the multi-step quote form on the same page (resets it, selects the matching services, puts the
   summary in the notes field, scrolls the form into view) or, on the pools page (no form there),
-  navigates to `contact.html?services=pools,...&est=<summary>` and the form reads `services` +
+  navigates to `contact/?services=pools,...&est=<summary>` and the form reads `services` +
   `est` from the URL on load. The summary text (incl. shape) flows into the WhatsApp message as
   the Notes line. Area is computed live from the user's own length x width.
 - **Madinah area pages** (AR + EN, in sitemap + footer "Areas We Serve" column on every page +
-  pools related links): `qurban.html`, `al-awali.html`, `al-aziziyah.html`, `quba.html` (+ `en/`
+  pools related links): `qurban/`, `al-awali/`, `al-aziziyah/`, `quba/` (+ `en/`
   versions). Real Madinah district names only; unique copy per area, no invented addresses,
   projects or stats. Each page: hero, intro, 6 services, why-us, FAQ, related areas, CTA.
   JSON-LD on every page now carries `"areaServed"` (Qurban, Al-Awali, Al-Aziziyah, Quba, Madinah).
