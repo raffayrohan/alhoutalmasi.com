@@ -810,3 +810,12 @@ img,video,svg{max-width:100%}
 .viz-shapes .est-type{flex:1 1 140px;padding:12px 10px}
 .est-clamp-note,.viz-note{font-size:.88rem;color:#8A6D2B;margin:8px 0 0}
 .ba-page-h2{text-align:center;margin:28px 0 8px}
+
+/* v6.7b: trust-wall becomes one compact scrollable chip row on phones (was 2-3 lines per item, ~35% of first screen); hero gets clearance above the sticky bar */
+@media(max-width:640px){
+  .trust-wall{padding:6px 0}
+  .trust-list{display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:8px 18px;padding:0 14px;scrollbar-width:none}
+  .trust-list::-webkit-scrollbar{display:none}
+  .trust-list li{flex:0 0 auto;font-size:.8rem;white-space:nowrap}
+  .hero .container{padding-bottom:104px}
+}
