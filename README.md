@@ -199,3 +199,13 @@ language switcher, mobile menu, and Rohan checks the design on a real phone.
 - Unusable photos (not used): palm-trunk closeups (WA0240/WA0269/WA0289), concrete defect/leak shots (WA0324/WA0328), watermarked sports pool (WA0381), scaffolding/worker closeups (WA0283/WA0287/WA0304/WA0309), slide under construction (WA0267). Near-duplicates noted: WA0315/WA0318 (same jacuzzi, 2 angles), WA0359/WA0362 (rooftop pool), WA0360/WA0361 (sauna purple LED), WA0248/WA0254/WA0259 (reflecting pool, dusk). No exact (md5) duplicates.
 - Performance: homepage first-viewport ≈ 1.2 MB (hero 171 KB + service cards ~360 KB + hero video 621 KB + CSS/JS 69 KB); all images lazy except hero; WebP full images mostly <200 KB (a few detailed 1600px files 230–290 KB at q56, only loaded on 1600px slots).
 - 10-year warranty wording still unverified with the client — keep the "confirm at contract" note.
+
+## v6 — all 189 Drive photos used (2026-12-11)
+- Gallery (projects AR+EN) now holds **177 distinct real photos**: pools 46, construction 78, sauna & steam 18, fountains & waterfalls 11, equipment 11, jacuzzi 8, landscaping 5. Filter chips for all 7 categories + "Load more" pagination (24 per page, count line) so no page loads all 177 at once; lightbox opens the full-size image (data-full) and skips filtered/paginated-hidden items.
+- 130 new photos converted (full ≤1600px + 800px -sm WebP); mapping extended in ~/workspace/alhoutalmasi-media/mapping.csv.
+- 14 photos NOT used — see ~/workspace/alhoutalmasi-media/unused.csv (palm-trunk close-ups, concrete defect/leak shots, watermarked sports pool, worker close-ups with no pool context, blurry tiling, generic building scaffolding, slide under construction).
+- 2 new videos on projects page: video-construction-01.mp4 (pool shell, 13s) and video-pool-01.mp4 (pool with waterfall wall, 9s).
+- Before/After page now has 5 slider pairs (was 3).
+- Repeated photos de-duplicated: why-us split, story step 3, projects hero and BA "after" images now use distinct new photos.
+- Logo: real client logo received — images/logo.png (gold full logo, header), logo-mark.png (gold whale mark), logo-white.png, favicon.png (navy square + gold mark, used as site favicon on all 32 pages). Do NOT overwrite these.
+- Homepage first viewport unchanged (~1.2MB). Total site ~47MB (mostly gallery images, lazy-loaded).

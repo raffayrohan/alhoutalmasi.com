@@ -715,3 +715,7 @@ form.quote .opt{font-weight:400;color:var(--muted);font-size:.88rem}
   .quote-bar{padding:8px 10px;gap:8px}
   .float{inset-inline-start:10px;bottom:12px}
 }
+
+.g-item.pg-hide{display:none}
+.load-more-wrap{text-align:center;margin:26px 0 4px}
+.gal-count{text-align:center;color:#64748b;margin:18px 0 0}

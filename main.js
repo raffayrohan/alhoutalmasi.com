@@ -114,9 +114,28 @@ if(chips.length){
       $$(".g-item").forEach(function(item){
         item.classList.toggle("hide",!(f==="all"||item.getAttribute("data-cat")===f));
       });
+      pageShown=PAGE_SIZE;applyPage();
     });
   });
 }
+
+/* ---------- gallery pagination (projects page) ---------- */
+var PAGE_SIZE=24,pageShown=PAGE_SIZE;
+function applyPage(){
+  var masonry=document.querySelector(".masonry");
+  if(!masonry)return;
+  var vis=$$(".g-item").filter(function(it){return !it.classList.contains("hide");});
+  vis.forEach(function(it,i){it.classList.toggle("pg-hide",i>=pageShown);});
+  var gc=document.getElementById("galCount");
+  if(gc){var ar=document.documentElement.lang==="ar";
+    gc.textContent=ar?("عرض "+Math.min(pageShown,vis.length)+" من "+vis.length+" صورة")
+      :("Showing "+Math.min(pageShown,vis.length)+" of "+vis.length+" photos");}
+  var btn=document.getElementById("loadMore");
+  if(btn)btn.hidden=vis.length<=pageShown;
+}
+if(document.querySelector(".masonry"))applyPage();
+var loadMoreBtn=document.getElementById("loadMore");
+if(loadMoreBtn)loadMoreBtn.addEventListener("click",function(){pageShown+=24;applyPage();});
 
 /* ---------- reviews marquee: click toggles pause/play (hover pauses via CSS) ---------- */
 $$("[data-marquee]").forEach(function(mq){
@@ -316,7 +335,7 @@ $$("[data-quote-form]").forEach(function(form){
   function data(item){
     var im=item.querySelector(".slot-img");
     var fc=item.querySelector("figcaption");
-    var src=im?im.getAttribute("src"):"";
+    var src=im?(im.getAttribute("data-full")||im.getAttribute("src")):"";
     var real=src&&src.indexOf("data:")!==0;
     return {src:real?src:null,alt:im?im.getAttribute("alt"):"",cap:fc?fc.textContent.trim():""};
   }
@@ -328,7 +347,7 @@ $$("[data-quote-form]").forEach(function(form){
     cap.textContent=(d.cap||d.alt||"")+(d.src?"":(isAr?" — صورة العميل ستُضاف هنا":" — client photo will be added here"));
     count.textContent=(cur+1)+" / "+items.length;
   }
-  function visibleItems(){return Array.prototype.slice.call(document.querySelectorAll(".g-item:not(.hide)"));}
+  function visibleItems(){return Array.prototype.slice.call(document.querySelectorAll(".g-item:not(.hide):not(.pg-hide)"));}
   function open(item){
     items=visibleItems();
     if(!items.length)return;
