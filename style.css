@@ -719,3 +719,40 @@ form.quote .opt{font-weight:400;color:var(--muted);font-size:.88rem}
 .g-item.pg-hide{display:none}
 .load-more-wrap{text-align:center;margin:26px 0 4px}
 .gal-count{text-align:center;color:#64748b;margin:18px 0 0}
+
+/* ---- v6.1: mobile UI fix (Rohan phone screenshot 2026-12-11 09:43) ----
+   Header overflowed, hero heading clipped, floating buttons covered hero text. */
+html,body{overflow-x:clip;width:100%}
+img,video,svg{max-width:100%}
+.hero h1 em{white-space:normal}
+.trust-list b{white-space:normal}
+.season-banner a{white-space:normal}
+@media(max-width:640px){
+  .container{padding:0 14px}
+  .nav{padding:8px 10px;gap:8px}
+  .brand{font-size:.98rem;gap:7px;min-width:0}
+  .brand-logo{width:34px;height:34px}
+  .brand .dia{font-size:.8rem}
+  .lang-switch{font-size:.72rem}
+  .lang-switch a,.lang-switch span{padding:5px 8px}
+  .burger{padding:5px 9px;font-size:1.15rem;flex-shrink:0}
+  .hero .container{padding-top:48px;padding-bottom:72px;gap:20px}
+  .hero h1{font-size:1.55rem;line-height:1.4}
+  .hero p.lead{font-size:1.02rem}
+  .hero-visual{max-width:100%}
+  .marquee{margin:0}
+  .float{inset-inline-start:auto;inset-inline-end:10px;bottom:78px;gap:8px}
+  .float a{padding:8px 12px;font-size:.8rem;min-height:40px}
+  .to-top{display:none}
+  .quote-bar{padding:8px 10px;gap:8px}
+  .quote-bar a{font-size:.85rem;padding:10px 6px;min-height:44px}
+  .trust-wall .container{padding:0 14px}
+  .season-banner .container{padding:0 14px}
+}
+@media(max-width:360px){
+  .brand{font-size:.9rem}
+  .brand-logo{width:30px;height:30px}
+  .lang-switch a,.lang-switch span{padding:4px 6px}
+  .hero h1{font-size:1.4rem}
+  .quote-bar a{font-size:.8rem}
+}
