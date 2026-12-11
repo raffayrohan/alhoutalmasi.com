@@ -1,6 +1,90 @@
 // v8.2 — burger, quote form (3 steps -> WhatsApp), estimator, before/after note
 (function(){
 document.documentElement.classList.add('js');
+// v8.4 — transparent header: theme follows the surface under the header midpoint
+// (own implementation of the reference pattern: passive scroll + rAF throttle,
+// midpoint = header height / 2; hero -> transparent white, navy strip / warranty /
+// footer -> transparent white, light sections -> solid off-white)
+var header=document.querySelector('header');
+var headerBlocks=header?Array.prototype.slice.call(document.querySelectorAll('section, .strip, footer')):[];
+function headerSurfaceAtMid(){
+  var mid=header.offsetHeight/2,i,el,r;
+  for(i=0;i<headerBlocks.length;i++){
+    el=headerBlocks[i];r=el.getBoundingClientRect();
+    if(r.top<=mid&&r.bottom>mid)return el;
+  }
+  return null;
+}
+function applyHeaderTheme(){
+  if(!header)return;
+  var theme='paper';
+  if(header.classList.contains('menu-open')){theme='paper';}
+  else{
+    var el=headerSurfaceAtMid();
+    if(el){
+      if(el.classList.contains('hero'))theme='hero';
+      else if(el.classList.contains('strip')||el.classList.contains('war')||el.tagName==='FOOTER')theme='dark';
+    }
+  }
+  header.setAttribute('data-theme',theme);
+  header.classList.toggle('is-solid',theme==='paper');
+}
+if(header){
+  var headerTicking=false;
+  function onHeaderScroll(){
+    if(headerTicking)return;
+    headerTicking=true;
+    requestAnimationFrame(function(){headerTicking=false;applyHeaderTheme();});
+  }
+  window.addEventListener('scroll',onHeaderScroll,{passive:true});
+  window.addEventListener('resize',onHeaderScroll);
+  applyHeaderTheme();
+}
+// v8.4 B5 — selected projects horizontal scroll (sticky viewport + scroll-linked track).
+// No library; passive scroll + rAF. RTL pages translate the track the other way.
+// Reduced-motion or no-JS: the row stays a natively swipeable horizontal strip.
+document.querySelectorAll('.selproj').forEach(function(sp){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var wrap=sp.querySelector('.hs-wrap'),view=sp.querySelector('.hs-view'),track=sp.querySelector('.hs-track');
+  if(!wrap||!view||!track)return;
+  sp.classList.add('hs-js');
+  var rtl=document.documentElement.dir==='rtl';
+  var ticking=false;
+  function update(){
+    ticking=false;
+    var r=wrap.getBoundingClientRect();
+    var total=r.height-window.innerHeight;
+    var p=total>0?Math.min(1,Math.max(0,-r.top/total)):0;
+    var max=Math.max(0,track.scrollWidth-view.clientWidth);
+    track.style.transform='translateX('+((rtl?1:-1)*p*max)+'px)';
+  }
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update);}}
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  update();
+});
+// v8.4 X7 — projects filter pills (sample categories; only present on projects pages)
+document.querySelectorAll('.pj-filters').forEach(function(bar){
+  var sec=bar.closest('section');
+  var grids=sec?sec.querySelectorAll('.gal'):[];
+  if(!grids.length)return;
+  bar.addEventListener('click',function(ev){
+    var btn=ev.target.closest('button[data-filter]');if(!btn)return;
+    bar.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b===btn);});
+    var f=btn.getAttribute('data-filter');
+    grids.forEach(function(grid){
+      var any=false;
+      grid.querySelectorAll('figure').forEach(function(fig){
+        var vis=(f==='all'||fig.getAttribute('data-cat')===f);
+        fig.style.display=vis?'':'none';
+        if(vis)any=true;
+      });
+      grid.style.display=any?'':'none';
+      var head=grid.previousElementSibling;
+      if(head&&head.tagName==='H2')head.style.display=any?'':'none';
+    });
+  });
+});
 // reveal-on-scroll
 (function(){
   // auto-apply reveal to inner-page sections (not hero, not reviews, not already marked)
@@ -16,7 +100,7 @@ document.documentElement.classList.add('js');
     entries.forEach(function(en){
       if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}
     });
-  },{threshold:0.12,rootMargin:'0px 0px -8% 0px'});
+  },{threshold:0,rootMargin:'0px 0px -8% 0px'});
   els.forEach(function(el){io.observe(el);});
 })();
 // accordion (technical services)
@@ -32,7 +116,7 @@ document.querySelectorAll('.svc.acc').forEach(function(acc){
   });
 });
 var b=document.querySelector('.burger'),n=document.getElementById('mainNav');
-if(b&&n){b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});}
+if(b&&n){b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');if(header){header.classList.toggle('menu-open',o);applyHeaderTheme();}});}
 // quote forms (homepage + contact share .quote-form)
 document.querySelectorAll('.quote-form').forEach(function(form){
   var steps=form.querySelectorAll('.qstep'),cur=0;
@@ -51,15 +135,39 @@ document.querySelectorAll('.quote-form').forEach(function(form){
     var est=q.get('est');if(est){var nt=form.querySelector('textarea[name=notes]');if(nt)nt.value=decodeURIComponent(est);}}catch(e){}
   form.addEventListener('submit',function(ev){
     ev.preventDefault();
+    // B10 — contact form extras (fields only exist on contact pages; homepage form unaffected)
+    form.querySelectorAll('.err').forEach(function(e){e.style.display='none';});
+    var reqBad=null;
+    form.querySelectorAll('input[required],textarea[required]').forEach(function(f){
+      if(!reqBad&&!f.value.trim())reqBad=f;
+    });
+    if(reqBad){
+      var rst=reqBad.closest('.qstep');
+      if(rst)show(Array.prototype.indexOf.call(steps,rst));
+      var re=form.querySelector('.err-'+reqBad.name);if(re)re.style.display='block';
+      reqBad.focus();return;
+    }
+    var em0=form.querySelector('input[name=email]');
+    if(em0&&em0.value.trim()&&!em0.validity.valid){
+      var est=em0.closest('.qstep');if(est)show(Array.prototype.indexOf.call(steps,est));
+      var ee=form.querySelector('.err-email');if(ee)ee.style.display='block';
+      em0.focus();return;
+    }
+    var pv=form.querySelector('input[name=privacy]');
+    if(pv&&!pv.checked){var ep=form.querySelector('.err-privacy');if(ep)ep.style.display='block';return;}
     var svcs=[];form.querySelectorAll('.checks input:checked').forEach(function(c){svcs.push(c.value);});
     var ph=form.querySelector('input[name=phone]').value.trim();
     var nm=form.querySelector('input[name=name]').value.trim();
+    var co=form.querySelector('input[name=company]');
+    var em=form.querySelector('input[name=email]');
     var city=form.querySelector('input[name=city]').value.trim();
     var nt=form.querySelector('textarea[name=notes]').value.trim();
     var msg='Hello Al Hout Almasi, I would like a free survey.%0A';
     msg+='Services: '+encodeURIComponent(svcs.join(', '))+'%0A';
     msg+='Phone: '+encodeURIComponent(ph)+'%0A';
     msg+='Name: '+encodeURIComponent(nm)+'%0A';
+    if(co&&co.value.trim())msg+='Company: '+encodeURIComponent(co.value.trim())+'%0A';
+    if(em&&em.value.trim())msg+='Email: '+encodeURIComponent(em.value.trim())+'%0A';
     msg+='City / district: '+encodeURIComponent(city);
     if(nt)msg+='%0A'+encodeURIComponent(nt);
     window.open('https://wa.me/966546565214?text='+msg,'_blank');
