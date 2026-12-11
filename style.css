@@ -800,3 +800,8 @@ img,video,svg{max-width:100%}
 @media(max-width:860px){
   .float{display:none}
 }
+
+/* v6.6 audit fix m5: estimator inputs were browser-default; style like quote form */
+.est-len,.est-wid{width:110px;padding:10px 12px;border:1px solid #ccd8e4;border-radius:10px;font-family:inherit;font-size:1rem;background:#fff}
+.est-len:focus,.est-wid:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,162,74,.2);outline:none}
+.est-area-val{color:var(--gold);font-size:1.15rem}
