@@ -549,3 +549,82 @@ $$("[data-quote-form]").forEach(function(form){
     b.textContent=ar?'☀️ موسم الصيف — احجز معاينتك المجانية مبكراً':'☀️ Summer season — book your free survey early';
   }
 })();
+
+/* ---- v6.8: gallery Night filter (data-night="1", keeps data-cat intact) ---- */
+(function(){
+  var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));};
+  var PAGE=24;
+  function nightApply(){
+    var vis=$$(".g-item").filter(function(it){return !it.classList.contains("hide");});
+    vis.forEach(function(it,i){it.classList.toggle("pg-hide",i>=PAGE);});
+    var gc=document.getElementById("galCount");
+    if(gc){var ar=document.documentElement.lang==="ar";
+      gc.textContent=ar?("عرض "+Math.min(PAGE,vis.length)+" من "+vis.length+" صورة")
+        :("Showing "+Math.min(PAGE,vis.length)+" of "+vis.length+" photos");}
+    var btn=document.getElementById("loadMore");
+    if(btn)btn.hidden=vis.length<=PAGE;
+  }
+  $$(".chip").forEach(function(chip){
+    chip.addEventListener("click",function(){
+      if(chip.getAttribute("data-filter")!=="night")return;
+      $$(".g-item").forEach(function(item){
+        item.classList.toggle("hide",item.getAttribute("data-night")!=="1");
+      });
+      nightApply();
+    });
+  });
+})();
+
+/* ---- v6.8: 60-second pool quiz ---- */
+(function(){
+  var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));};
+  $$("[data-quiz]").forEach(function(qz){
+    var lang=qz.getAttribute("data-lang")||"ar", isAr=lang==="ar",
+        steps=$$(".quiz-step",qz), back=qz.querySelector(".quiz-back"),
+        done=qz.querySelector(".quiz-done"), sum=qz.querySelector(".quiz-sum"),
+        wa=qz.querySelector(".quiz-wa"), prog=qz.querySelector(".quiz-step-label"),
+        bar=qz.querySelector(".quiz-bar i"), cur=1, ans={};
+    var labels=isAr?["نوع المسبح","المقاس","الحي"]:["Pool type","Size","Area"];
+    function show(n){
+      cur=n;
+      steps.forEach(function(s){s.classList.toggle("on",+s.getAttribute("data-qstep")===n);});
+      if(back)back.hidden=(n<=1);
+      if(prog)prog.textContent=isAr?("الخطوة "+n+" من 3"):("Step "+n+" of 3");
+      if(bar)bar.style.width=Math.round(n/3*100)+"%";
+    }
+    $$(".quiz-opt",qz).forEach(function(b){
+      b.addEventListener("click",function(){
+        var step=b.closest(".quiz-step"), n=+step.getAttribute("data-qstep");
+        $$(".quiz-opt",step).forEach(function(o){o.classList.remove("sel");o.setAttribute("aria-pressed","false");});
+        b.classList.add("sel");b.setAttribute("aria-pressed","true");
+        ans[n]=b.getAttribute("data-qlabel")||b.textContent.trim();
+        setTimeout(function(){
+          if(n<3){show(n+1);return;}
+          steps.forEach(function(s){s.classList.remove("on");});
+          if(back)back.hidden=true;
+          if(prog)prog.textContent=isAr?"اكتملت الإجابات":"All done";
+          if(bar)bar.style.width="100%";
+          var lines=isAr?["السلام عليكم، أريد الاستفسار عن مسبح."]:["Hello, I would like to ask about a pool."];
+          for(var i=1;i<=3;i++){lines.push(labels[i-1]+": "+ans[i]);}
+          if(sum){
+            sum.textContent="";
+            lines.slice(1).forEach(function(l,i){
+              if(i>0)sum.appendChild(document.createElement("br"));
+              sum.appendChild(document.createTextNode(l));
+            });
+          }
+          if(wa)wa.href="https://wa.me/966546565214?text="+encodeURIComponent(lines.join("\n"));
+          if(done){done.hidden=false;if(done.scrollIntoView)done.scrollIntoView({behavior:"smooth",block:"center"});}
+        },220);
+      });
+    });
+    if(back)back.addEventListener("click",function(){if(cur>1)show(cur-1);});
+    var rs=qz.querySelector(".quiz-restart");
+    if(rs)rs.addEventListener("click",function(){
+      ans={};done.hidden=true;
+      $$(".quiz-opt",qz).forEach(function(o){o.classList.remove("sel");o.setAttribute("aria-pressed","false");});
+      show(1);
+    });
+    show(1);
+  });
+})();
