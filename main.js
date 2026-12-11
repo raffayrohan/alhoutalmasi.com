@@ -307,14 +307,40 @@ $$("[data-quote-form]").forEach(function(form){
     est.querySelectorAll('.est-extra input:checked').forEach(function(c){services.push(c.getAttribute("data-service"));});
     var form=document.querySelector("[data-quote-form]");
     if(form){
-      var rs=form.querySelector(".ms-reset");
-      if(rs)rs.click(); /* reset to step 1 */
+      /* v7.0: never wipe data the user already typed. Reset to step 1
+         only when the form is pristine (no user-entered values in any
+         text field). Otherwise go to step 1 with the form's own Back
+         buttons, which move a step without clearing any field. */
+      var fields=Array.prototype.slice.call(form.querySelectorAll("input,textarea"));
+      var hasData=fields.some(function(el){
+        if(el.tagName==="TEXTAREA")return !!(el.value||"").trim();
+        var t=(el.type||"").toLowerCase();
+        return (t==="text"||t==="tel"||t==="email")&&!!(el.value||"").trim();
+      });
+      var doneBox=form.querySelector(".ms-done");
+      if(!hasData||(doneBox&&!doneBox.hidden)){
+        var rs=form.querySelector(".ms-reset");
+        if(rs)rs.click(); /* reset to step 1 */
+      }else{
+        var curEl=form.querySelector(".ms-step.on");
+        var curN=curEl?parseInt(curEl.getAttribute("data-step"),10):1;
+        for(var s=curN;s>1;s--){
+          var backBtn=form.querySelector('.ms-step[data-step="'+s+'"] .ms-back');
+          if(!backBtn)break;
+          backBtn.click();
+        }
+      }
       services.forEach(function(k){
         var o=form.querySelector('.ms-opt[data-key="'+k+'"]');
         if(o&&!o.classList.contains("sel"))o.click();
       });
       var msg=form.querySelector(".ms-msg");
-      if(msg)msg.value=sumText.textContent;
+      if(msg){
+        if(!(msg.value||"").trim()){msg.value=sumText.textContent;}
+        /* keep a note the user already typed; append the summary instead
+           of overwriting it, and never append the same summary twice */
+        else if(msg.value.indexOf(sumText.textContent)===-1){msg.value=msg.value.replace(/\s+$/,"")+"\n"+sumText.textContent;}
+      }
       if(form.scrollIntoView)form.scrollIntoView({behavior:"smooth",block:"start"});
       var first=form.querySelector('.ms-opt[data-key="pools"]');
       if(first&&first.focus)first.focus({preventScroll:true});
@@ -347,16 +373,30 @@ $$("[data-quote-form]").forEach(function(form){
     return {src:real?src:null,alt:im?im.getAttribute("alt"):"",cap:fc?Array.prototype.slice.call(fc.querySelectorAll("b,span,i")).map(function(e){return e.textContent.trim();}).filter(Boolean).join(" "):""};
   }
   function show(i){
-    cur=(i+items.length)%items.length;
+    var n=items.length;
+    if(!n)return;
+    var j=((i%n)+n)%n;
+    /* v7.0: navigating past the loaded grid page auto-loads the next
+       page through the existing Load more button (same applyPage logic). */
+    var lm=document.getElementById("loadMore"),guard=0;
+    while(guard++<20){
+      var loaded=items.filter(function(it){return !it.classList.contains("pg-hide");}).length;
+      if(j<loaded||loaded>=n||!lm)break;
+      lm.click();
+    }
+    cur=j;
     var d=data(items[cur]);
     if(d.src){img.src=d.src;img.alt=d.alt;img.style.display="";empty.hidden=true;}
     else{img.removeAttribute("src");img.style.display="none";empty.hidden=false;emptyTxt.textContent=d.alt||"";}
     cap.textContent=(d.cap||d.alt||"");
     count.textContent=(cur+1)+" / "+items.length;
   }
-  function visibleItems(){return Array.prototype.slice.call(document.querySelectorAll(".g-item:not(.hide):not(.pg-hide)"));}
+  /* v7.0: the lightbox lists every item matching the current filter,
+     ignoring pagination (.pg-hide) but respecting the filter (.hide),
+     so it no longer stops at photo 24. */
+  function filteredItems(){return Array.prototype.slice.call(document.querySelectorAll(".g-item:not(.hide)"));}
   function open(item){
-    items=visibleItems();
+    items=filteredItems();
     if(!items.length)return;
     var i=items.indexOf(item);
     lastFocus=document.activeElement;
@@ -425,7 +465,12 @@ $$("[data-quote-form]").forEach(function(form){
     ["pointerup","pointercancel"].forEach(function(ev){
       ba.addEventListener(ev,function(){dragging=false;});
     });
-    ba.parentElement.querySelectorAll("[data-ba-set]").forEach(function(b){
+    /* v7.0: the preset buttons sit in the .ba-btns sibling AFTER each
+       slider, not inside it (ba.querySelectorAll would bind zero
+       buttons), and all sliders share one parent, so scope to the
+       slider's own following .ba-btns, falling back to buttons inside. */
+    var btnWrap=(ba.nextElementSibling&&ba.nextElementSibling.classList&&ba.nextElementSibling.classList.contains("ba-btns"))?ba.nextElementSibling:ba;
+    btnWrap.querySelectorAll("[data-ba-set]").forEach(function(b){
       b.addEventListener("click",function(){set(parseFloat(b.getAttribute("data-ba-set")));});
     });
     if(handle){
@@ -585,9 +630,42 @@ $$("[data-quote-form]").forEach(function(form){
         wa=qz.querySelector(".quiz-wa"), prog=qz.querySelector(".quiz-step-label"),
         bar=qz.querySelector(".quiz-bar i"), cur=1, ans={};
     var labels=isAr?["نوع المسبح","المقاس","الحي"]:["Pool type","Size","Area"];
+    var runId=0; /* v7.0: invalidates a pending auto-advance when the user goes back or restarts */
+    /* v7.0: one recommendation sentence, built ONLY from the site's own
+       comparison-table "Best for" line for the chosen pool type, plus the
+       area the user picked. Exact advice needs a free survey. */
+    var bestFor=isAr?{
+      "أوفرفلو":"الفلل الفاخرة والمساحات الواسعة",
+      "إنفنتي":"الفلل ذات الإطلالة المفتوحة والمرتفعات",
+      "سكمرات":"جميع المساحات والميزانيات العملية"
+    }:{
+      "Overflow":"Luxury villas and wide spaces",
+      "Infinity":"Villas with an open view or elevated site",
+      "Skimmer":"Every space and practical budget"
+    };
+    var recEl=null;
+    function recommendation(){
+      var type=(ans[1]||"").trim(),best=bestFor[type],area=(ans[3]||"").trim();
+      if(!best)return "";
+      if(isAr){
+        var areaTxt=area.indexOf("حي")===0?area:("حي "+area);
+        return "توصيتنا: مسبح "+type+" هو الأنسب ل"+best+"، وهو خيار مناسب لمساحتك في "+areaTxt+"، لكن التوصية الدقيقة تحتاج معاينة مجانية.";
+      }
+      var aTxt=area==="Another area in Madinah"?"another area in Madinah":area;
+      var art=/^[AEIOUaeiou]/.test(type)?"an":"a";
+      return "Recommendation: "+art+" "+type+" pool is best for "+best+", a good match for your space in "+aTxt+", but exact advice needs a free survey.";
+    }
     function show(n){
       cur=n;
       steps.forEach(function(s){s.classList.toggle("on",+s.getAttribute("data-qstep")===n);});
+      /* v7.0: arriving on a step (again) re-enables its options so an
+         answer can still be changed via Back; the 220 ms window itself
+         stays locked by the data-answered guard in the click handler. */
+      var stepEl=qz.querySelector('.quiz-step[data-qstep="'+n+'"]');
+      if(stepEl){
+        stepEl.removeAttribute("data-answered");
+        $$(".quiz-opt",stepEl).forEach(function(o){o.disabled=false;});
+      }
       if(back)back.hidden=(n<=1);
       if(prog)prog.textContent=isAr?("الخطوة "+n+" من 3"):("Step "+n+" of 3");
       if(bar)bar.style.width=Math.round(n/3*100)+"%";
@@ -595,10 +673,18 @@ $$("[data-quote-form]").forEach(function(form){
     $$(".quiz-opt",qz).forEach(function(b){
       b.addEventListener("click",function(){
         var step=b.closest(".quiz-step"), n=+step.getAttribute("data-qstep");
+        /* v7.0: one answer per step. Lock the step's buttons at once so a
+           second click inside the 220 ms auto-advance window cannot
+           schedule a second finish timeout. */
+        if(step.getAttribute("data-answered")==="1")return;
+        step.setAttribute("data-answered","1");
+        $$(".quiz-opt",step).forEach(function(o){o.disabled=true;});
         $$(".quiz-opt",step).forEach(function(o){o.classList.remove("sel");o.setAttribute("aria-pressed","false");});
         b.classList.add("sel");b.setAttribute("aria-pressed","true");
         ans[n]=b.getAttribute("data-qlabel")||b.textContent.trim();
+        var myRun=++runId;
         setTimeout(function(){
+          if(myRun!==runId)return;
           if(n<3){show(n+1);return;}
           steps.forEach(function(s){s.classList.remove("on");});
           if(back)back.hidden=true;
@@ -613,16 +699,29 @@ $$("[data-quote-form]").forEach(function(form){
               sum.appendChild(document.createTextNode(l));
             });
           }
+          /* v7.0: one recommendation sentence under the echoed answers
+             (element created here so no HTML change is needed). */
+          var recTxt=recommendation();
+          if(recTxt){
+            if(!recEl){
+              recEl=document.createElement("p");
+              recEl.className="quiz-rec";
+              if(sum&&sum.parentNode)sum.parentNode.insertBefore(recEl,sum.nextSibling);
+              else if(done)done.insertBefore(recEl,done.firstChild);
+            }
+            recEl.textContent=recTxt;
+          }
           if(wa)wa.href="https://wa.me/966546565214?text="+encodeURIComponent(lines.join("\n"));
           if(done){done.hidden=false;if(done.scrollIntoView)done.scrollIntoView({behavior:"smooth",block:"center"});}
         },220);
       });
     });
-    if(back)back.addEventListener("click",function(){if(cur>1)show(cur-1);});
+    if(back)back.addEventListener("click",function(){if(cur>1){runId++;show(cur-1);}});
     var rs=qz.querySelector(".quiz-restart");
     if(rs)rs.addEventListener("click",function(){
-      ans={};done.hidden=true;
-      $$(".quiz-opt",qz).forEach(function(o){o.classList.remove("sel");o.setAttribute("aria-pressed","false");});
+      runId++;ans={};done.hidden=true;
+      $$(".quiz-opt",qz).forEach(function(o){o.classList.remove("sel");o.setAttribute("aria-pressed","false");o.disabled=false;});
+      $$(".quiz-step",qz).forEach(function(s){s.removeAttribute("data-answered");});
       show(1);
     });
     show(1);
