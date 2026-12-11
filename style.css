@@ -899,7 +899,7 @@ footer .cols{grid-template-columns:1.2fr .9fr 1.5fr .8fr}
      RTL, so the loop moves right (+50%); EN pages are LTR, so it moves left (-50%).
      Both copies are byte-identical (duplicates carry aria-hidden only), so the two
      halves are exactly equal width. */
-  .trust-wall{overflow:hidden}
+  .trust-wall{overflow:hidden;mask-image:linear-gradient(to right,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 10%,#000 90%,transparent)} /* v7.1b: edge fade so a moving marquee never shows a word sliced at the edge */
   .trust-wall .container{padding:0}
   .trust-list{display:flex;flex-wrap:nowrap;justify-content:flex-start;width:max-content;gap:0;padding:0;overflow:visible;animation:trust-marquee-rtl 30s linear infinite}
   [dir="ltr"] .trust-list{animation-name:trust-marquee-ltr}
