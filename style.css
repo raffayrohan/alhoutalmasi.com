@@ -793,3 +793,10 @@ img,video,svg{max-width:100%}
   .brand{font-size:.8rem}
   .lang-switch{font-size:.64rem}
 }
+
+/* ---- v6.4: ResponsiveTestTool fixes 2026-12-11 10:02 ----
+   360/390px: floating WA/call pills covered hero text + CTA; overlay hid the video. */
+.hero:after{background:linear-gradient(180deg,rgba(5,15,29,.58) 0%,rgba(7,20,38,.42) 45%,rgba(7,20,38,.66) 100%)}
+@media(max-width:860px){
+  .float{display:none}
+}
