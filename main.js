@@ -1,5 +1,36 @@
 // v8.2 — burger, quote form (3 steps -> WhatsApp), estimator, before/after note
 (function(){
+document.documentElement.classList.add('js');
+// reveal-on-scroll
+(function(){
+  // auto-apply reveal to inner-page sections (not hero, not reviews, not already marked)
+  document.querySelectorAll('section').forEach(function(s){
+    if(s.classList.contains('hero'))return;
+    if(s.querySelector('.rev-grid'))return;
+    if(s.querySelector('.rv'))return;
+    s.classList.add('rv');
+  });
+  var els=document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)){els.forEach(function(el){el.classList.add('in');});return;}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}
+    });
+  },{threshold:0.12,rootMargin:'0px 0px -8% 0px'});
+  els.forEach(function(el){io.observe(el);});
+})();
+// accordion (technical services)
+document.querySelectorAll('.svc.acc').forEach(function(acc){
+  var head=acc.querySelector('.svc-head'),body=acc.querySelector('.svc-body');
+  if(!head||!body)return;
+  head.addEventListener('click',function(){
+    var isOpen=acc.classList.contains('open');
+    var sec=acc.closest('section');
+    var scope=sec?sec.querySelectorAll('.svc.acc'):document.querySelectorAll('.svc.acc');
+    scope.forEach(function(o){o.classList.remove('open');var h=o.querySelector('.svc-head');if(h)h.setAttribute('aria-expanded','false');});
+    if(!isOpen){acc.classList.add('open');head.setAttribute('aria-expanded','true');}
+  });
+});
 var b=document.querySelector('.burger'),n=document.getElementById('mainNav');
 if(b&&n){b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});}
 // quote forms (homepage + contact share .quote-form)
