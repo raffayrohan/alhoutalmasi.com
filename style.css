@@ -776,3 +776,20 @@ img,video,svg{max-width:100%}
   .hero .container{padding-top:56px;padding-bottom:64px}
   .hero .stats{margin-top:26px}
 }
+
+/* ---- v6.3: header fits 360px phones (Rohan 2026-12-11 09:50) ----
+   Measured: brand ~166px + burger ~36px + lang-switch ~137px + gaps/padding ~36px = ~375px > 360px viewport. */
+@media(max-width:400px){
+  .nav{padding:7px 8px;gap:6px}
+  .brand{font-size:.85rem;gap:6px}
+  .brand-logo{width:30px;height:30px}
+  .brand .dia{display:none}
+  .burger{padding:4px 8px;font-size:1.05rem}
+  .lang-switch{font-size:.68rem}
+  .lang-switch a,.lang-switch span{padding:4px 6px}
+  .hero h1{font-size:1.45rem}
+}
+@media(max-width:340px){
+  .brand{font-size:.8rem}
+  .lang-switch{font-size:.64rem}
+}
