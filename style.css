@@ -409,3 +409,116 @@ summary:hover{color:var(--accent-t)}
 @media (prefers-reduced-motion: reduce){
   .rev,.rev b,.type,.type img,.type h3,.ba figure img,.ba figure figcaption,.step,.step h3,.commit,.commit h3,.svc-name,.svc .num,.svc-plus,summary,.quote,.pj-filters button,.chips a,footer a,.wwd article h3,.team h3,.selproj .hs-card figcaption,.gal figcaption,.wwd a.more,.btn,.num{transition:none}
 }
+
+/* v8.6 — header + hero + sections polish (Rohan live-site review 2026-12-12).
+   Reference behaviour: New Pool hero bottom / timeline / project cards.
+   All rules are our own code; only layout/behaviour ideas are mirrored. */
+
+/* ---- 2 — header: true 3-zone on desktop, pill buttons, underline-grow nav ---- */
+.nav{position:relative}
+@media(min-width:901px){
+  .nav .lang{margin-inline-start:auto}
+  nav.main{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin-inline-start:0}
+}
+nav.main a{position:relative;padding-bottom:3px}
+nav.main a::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;background:var(--accent);transform:scaleX(0);transition:transform .3s var(--ease)}
+nav.main a:hover::after,nav.main a.active::after{transform:scaleX(1)}
+header[data-theme="hero"] nav.main a::after,header[data-theme="dark"] nav.main a::after{background:var(--accent-l)}
+.btn{border-radius:999px;transition:background-color .3s ease,color .3s ease,border-color .3s ease,transform .3s var(--ease)}
+.btn:hover{transform:translateY(-2px)}
+
+/* ---- 3 — hero: content fits 100svh, stats pinned tight to the bottom ---- */
+.hero .wrap{padding-top:96px;padding-bottom:36px}
+.hero h1{font-size:clamp(40px,6vw,76px)}
+.hero p.lede{margin-top:16px}
+.hero .cta-row{margin-top:24px}
+.hero-stats{margin-top:28px;padding-top:20px}
+
+/* ---- 1 — about: balance the short left column against the 4 commitments ---- */
+.cols2:has(.commit){align-items:stretch}
+.cols2:has(.commit)>div:first-child{display:flex;flex-direction:column;justify-content:center}
+.cols2:has(.commit) .commit{padding:14px 0}
+.cols2:has(.commit) .commit:first-of-type{margin-top:16px}
+.more-link{display:inline-block;margin-top:24px;font-weight:700;color:var(--accent-t);text-decoration:none}
+.more-link .arr{display:inline-block;transition:transform .6s var(--ease)}
+.more-link:hover{color:var(--accent-d)}
+.more-link:hover .arr{transform:translateX(-6px)}
+html[lang="en"] .more-link:hover .arr{transform:translateX(6px)}
+
+/* ---- 4 — reviews: one auto-scrolling row (same loop pattern as .strip/.marq) ---- */
+.rev-marq{overflow:hidden;margin-top:40px;cursor:pointer}
+.rev-marq .rev-grid{display:flex;gap:20px;width:max-content;margin-top:0;animation:revscroll 90s linear infinite}
+.rev-marq .rev-grid .rev{flex:0 0 min(82vw,380px)}
+.rev-marq:hover .rev-grid,.rev-marq:focus-within .rev-grid,.rev-marq.paused .rev-grid{animation-play-state:paused}
+@keyframes revscroll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){
+  .rev-marq .rev-grid{animation:none}
+  .rev-marq{overflow-x:auto}
+}
+
+/* ---- 5 — engineering: all 6 services read fully, no accordion ---- */
+.svc .svc-head{display:grid;grid-template-columns:64px 1fr;align-items:start;gap:16px;background:none;border:0;padding:28px 0;text-align:start;width:100%}
+.svc .svc-body{max-height:none;overflow:visible}
+
+/* ---- 6 — process: one continuous line that fills on scroll, dots activate ---- */
+.steps .step{position:relative}
+.steps.in .step::before{background:var(--accent);border-color:var(--accent)}
+.steps.in .step:nth-child(1)::before{transition-delay:.2s}
+.steps.in .step:nth-child(2)::before{transition-delay:.55s}
+.steps.in .step:nth-child(3)::before{transition-delay:.9s}
+.steps.in .step:nth-child(4)::before{transition-delay:1.25s}
+.steps.in .step:nth-child(5)::before{transition-delay:1.6s}
+@media(min-width:901px){
+  .steps{position:relative}
+  .steps::before,.steps::after{content:"";position:absolute;top:0;inset-inline:0;height:2px}
+  .steps::before{background:var(--line)}
+  .steps::after{background:var(--accent);transform:scaleX(0);transform-origin:0;transition:transform 1.6s var(--ease) .2s}
+  html[dir="rtl"] .steps::after{transform-origin:100%}
+  .steps.in::after{transform:scaleX(1)}
+  .steps .step{border-top:0;padding-top:28px}
+  .steps .step::before{content:"";position:absolute;top:-5px;inset-inline-start:0;width:12px;height:12px;border-radius:50%;background:var(--paper);border:1.5px solid var(--muted);transition:background .3s var(--ease),border-color .3s var(--ease)}
+}
+@media(min-width:521px) and (max-width:900px){
+  .steps .step{border-top:0;padding-top:26px}
+  .steps .step::before{content:"";position:absolute;top:0;inset-inline-start:0;width:12px;height:12px;border-radius:50%;background:var(--paper);border:1.5px solid var(--muted);transition:background .3s var(--ease),border-color .3s var(--ease)}
+}
+@media(max-width:520px){
+  .steps{position:relative;padding-inline-start:28px}
+  .steps::before,.steps::after{content:"";position:absolute;inset-inline-start:5px;top:6px;bottom:6px;width:2px}
+  .steps::before{background:var(--line)}
+  .steps::after{background:var(--accent);transform:scaleY(0);transform-origin:top;transition:transform 1.6s var(--ease) .2s}
+  .steps.in::after{transform:scaleY(1)}
+  .steps .step{border-top:0}
+  .steps .step::before{content:"";position:absolute;inset-inline-start:-28px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:1.5px solid var(--muted);transition:background .3s var(--ease),border-color .3s var(--ease)}
+}
+@media (prefers-reduced-motion: reduce){
+  .steps::after{transform:none;transition:none}
+  .steps .step::before{background:var(--accent);border-color:var(--accent);transition:none}
+}
+
+/* ---- 7 — showcase: premium, smaller, rounded, refined captions ---- */
+section:has(.selproj) h2{font-size:clamp(40px,5.6vw,68px)}
+.selproj .hs-track{gap:16px}
+.selproj .hs-card{flex:0 0 min(78vw,360px);border-radius:12px}
+.selproj .hs-card img{height:260px;border-radius:12px 12px 0 0}
+.selproj .hs-card figcaption{padding:14px 18px 16px;font-weight:400}
+.selproj .hs-card figcaption .hs-num{color:var(--muted);font-weight:700;font-size:14px}
+.selproj .hs-card figcaption .hs-name{color:var(--accent-t);font-weight:800;font-size:18px}
+.selproj .hs-card figcaption .hs-meta{display:block;color:var(--muted);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+html[lang="ar"] .selproj .hs-card figcaption .hs-meta{letter-spacing:0}
+.selproj .hs-all{flex:0 0 min(78vw,360px);min-height:340px;border-radius:12px}
+@media (max-width:900px){
+  .selproj .hs-card img{height:200px}
+  .selproj .hs-card,.selproj .hs-all{flex-basis:min(84vw,360px)}
+  .selproj .hs-all{min-height:270px}
+}
+
+/* ---- 8 — what-we-do: compact ---- */
+.wwd{margin-top:28px;gap:20px}
+.wwd img{height:220px}
+.wwd .body{padding:20px}
+.wwd h3{font-size:22px}
+.wwd ul{margin-top:10px}
+.wwd li{padding:5px 0 5px 22px}
+.wwd li:before{top:13px}
+.wwd a.more{margin-top:12px}

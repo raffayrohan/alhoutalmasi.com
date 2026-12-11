@@ -44,7 +44,7 @@ if(header){
 // partners/clients marquees had no hover-pause at all). Hover pause is CSS;
 // this only adds the tap toggle. Strips contain no links, so a tap never
 // navigates anywhere. Click (not touchstart) so a scroll-drag never toggles.
-document.querySelectorAll('.strip,.marq').forEach(function(s){
+document.querySelectorAll('.strip,.marq,.rev-marq').forEach(function(s){
   s.addEventListener('click',function(){s.classList.toggle('paused');});
 });
 // v8.4 B5 — selected projects horizontal scroll (sticky viewport + scroll-linked track).
@@ -120,6 +120,15 @@ document.querySelectorAll('.pj-filters').forEach(function(bar){
   },{threshold:0,rootMargin:'0px 0px -8% 0px'});
   els.forEach(function(el){io.observe(el);});
 })();
+// v8.6 — process line fill: add .in to .steps when it scrolls into view
+// (CSS draws the line + activates the dots; reduced-motion shows it filled).
+document.querySelectorAll('.steps').forEach(function(st){
+  if(!('IntersectionObserver' in window)){st.classList.add('in');return;}
+  var io2=new IntersectionObserver(function(es){
+    es.forEach(function(en){if(en.isIntersecting){st.classList.add('in');io2.disconnect();}});
+  },{threshold:.3});
+  io2.observe(st);
+});
 // accordion (technical services)
 document.querySelectorAll('.svc.acc').forEach(function(acc){
   var head=acc.querySelector('.svc-head'),body=acc.querySelector('.svc-body');
