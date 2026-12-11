@@ -40,6 +40,13 @@ if(header){
   window.addEventListener('resize',onHeaderScroll);
   applyHeaderTheme();
 }
+// v8.5 — tap a moving strip to pause/resume it (touch has no hover, and the
+// partners/clients marquees had no hover-pause at all). Hover pause is CSS;
+// this only adds the tap toggle. Strips contain no links, so a tap never
+// navigates anywhere. Click (not touchstart) so a scroll-drag never toggles.
+document.querySelectorAll('.strip,.marq').forEach(function(s){
+  s.addEventListener('click',function(){s.classList.toggle('paused');});
+});
 // v8.4 B5 — selected projects horizontal scroll (sticky viewport + scroll-linked track).
 // No library; passive scroll + rAF. RTL pages translate the track the other way.
 // Reduced-motion or no-JS: the row stays a natively swipeable horizontal strip.
@@ -87,6 +94,16 @@ document.querySelectorAll('.pj-filters').forEach(function(bar){
 });
 // reveal-on-scroll
 (function(){
+  // v8.5 — stagger card-grid reveals: 60ms per card, capped at 300ms, only
+  // where the observer already fires (.rv children of .gal/.wwd grids).
+  // The delay is cleared ~1s after the card reveals so hover lifts stay
+  // instant (the .rv-d1/d2/d3 classes still apply where no inline delay is set).
+  document.querySelectorAll('.gal,.wwd').forEach(function(grid){
+    Array.prototype.slice.call(grid.children).forEach(function(card,i){
+      if(!card.classList.contains('rv'))return;
+      card.style.transitionDelay=(Math.min(i,5)*0.06)+'s';
+    });
+  });
   // auto-apply reveal to inner-page sections (not hero, not reviews, not already marked)
   document.querySelectorAll('section').forEach(function(s){
     if(s.classList.contains('hero'))return;
@@ -98,7 +115,7 @@ document.querySelectorAll('.pj-filters').forEach(function(bar){
   if(!('IntersectionObserver' in window)){els.forEach(function(el){el.classList.add('in');});return;}
   var io=new IntersectionObserver(function(entries){
     entries.forEach(function(en){
-      if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}
+      if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);setTimeout(function(){en.target.style.transitionDelay='';},1000);}
     });
   },{threshold:0,rootMargin:'0px 0px -8% 0px'});
   els.forEach(function(el){io.observe(el);});
