@@ -430,3 +430,64 @@ $$("[data-quote-form]").forEach(function(form){
     if(document.hidden)hv.pause();else play();
   });
 })();
+
+/* ---- v5: hero headline word-by-word fade-up ---- */
+(function(){
+  var h1=document.querySelector('.hero h1');
+  if(!h1||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var i=0;
+  function split(node){
+    if(node.nodeType===3){
+      var frag=document.createDocumentFragment();
+      node.textContent.split(/\s+/).filter(Boolean).forEach(function(w){
+        var s=document.createElement('span');s.className='w';s.textContent=w;
+        s.style.animationDelay=(i*0.08)+'s';i++;frag.appendChild(s);
+        frag.appendChild(document.createTextNode(' '));
+      });
+      node.parentNode.replaceChild(frag,node);
+    }else if(node.nodeType===1){
+      Array.prototype.slice.call(node.childNodes).forEach(split);
+    }
+  }
+  Array.prototype.slice.call(h1.childNodes).forEach(split);
+})();
+/* ---- v5: pool visualizer (length/width/depth -> SVG sketch + WhatsApp) ---- */
+(function(){
+  var len=document.getElementById('viz-len');if(!len)return;
+  var wid=document.getElementById('viz-wid'),dep=document.getElementById('viz-dep'),
+      pool=document.getElementById('viz-pool'),lt=document.getElementById('viz-len-t'),
+      wt=document.getElementById('viz-wid-t'),out=document.getElementById('viz-out'),
+      wa=document.getElementById('viz-wa'),
+      ar=document.documentElement.lang==='ar';
+  function upd(){
+    var L=Math.max(2,Math.min(25,parseFloat(len.value)||8)),
+        W=Math.max(2,Math.min(15,parseFloat(wid.value)||4)),
+        D=Math.max(0.8,Math.min(3,parseFloat(dep.value)||1.5));
+    var pw=40+ (L/25)*260, ph=30+(W/15)*110;
+    pool.setAttribute('x',String(200-pw/2));pool.setAttribute('y',String(125-ph/2));
+    pool.setAttribute('width',String(pw));pool.setAttribute('height',String(ph));
+    var u=ar?' م':' m';
+    lt.textContent=L+u; wt.textContent=W+u;
+    var area=(L*W).toFixed(1), vol=(L*W*D).toFixed(1);
+    out.textContent=ar?('المساحة: '+area+' م² — حجم الماء: '+vol+' م³')
+                     :('Area: '+area+' m² — Water volume: '+vol+' m³');
+    var msg=ar?('السلام عليكم، أريد الاستفسار عن مسبح بمقاس '+L+' × '+W+' متر وعمق '+D+' متر.')
+              :('Hello, I would like to ask about a pool sized '+L+' x '+W+' m, depth '+D+' m.');
+    wa.href='https://wa.me/966546565214?text='+encodeURIComponent(msg);
+  }
+  [len,wid,dep].forEach(function(el){el.addEventListener('input',upd);});
+  upd();
+})();
+/* ---- v5: maintenance reminder -> WhatsApp (no backend storage) ---- */
+(function(){
+  var f=document.getElementById('remind-form');if(!f)return;
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=document.getElementById('remind-name').value.trim(),
+        ph=document.getElementById('remind-phone').value.trim(),
+        ar=document.documentElement.lang==='ar';
+    var msg=ar?('السلام عليكم، أنا '+name+'، رقم واتساب: '+ph+' — أريد تذكيراً دورياً بصيانة المسبح.')
+              :('Hello, I am '+name+', WhatsApp: '+ph+' — I would like a periodic pool maintenance reminder.');
+    window.open('https://wa.me/966546565214?text='+encodeURIComponent(msg),'_blank','noopener');
+  });
+})();

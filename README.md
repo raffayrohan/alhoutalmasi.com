@@ -183,3 +183,19 @@ language switcher, mobile menu, and Rohan checks the design on a real phone.
 - No backdrop-filter, no blur, no box-shadow animation, no background-position animation,
   no per-mousemove JS, no will-change left in code. `prefers-reduced-motion` disables all
   animations.
+
+## v5 — real client photos + videos (2026-12-11, Drive "KSA Web Data")
+
+- Source: Google Drive folder "KSA Web Data" — 197 files: 189 JPEG + 8 MP4, all downloaded to `~/workspace/alhoutalmasi-media/` (originals NOT renamed in Drive). Full mapping: `~/workspace/alhoutalmasi-media/mapping.csv`.
+- Photos used: 42 webp files (40 full ≤1600px + 42 `-sm` 800px variants + 6 square IG crops) in `images/`. All 158 photo slots across 28 pages now show real client photos; no placeholder labels remain. Slot rule: 1600px slots use full `.webp`, smaller slots use `-sm.webp`.
+- Hero video: `images/hero-video.mp4` — VID-20261210-WA0258.mp4 (6.5s dancing fountain, 848x480, H.264, 621 KB, crf 26). Wired on index AR+EN with poster `hero-pool-dusk.webp`.
+- Extra videos on projects page: `video-fountain-01.mp4` (WA0340, 23s) + `video-fountain-02.mp4` (WA0341, 25s), controls + preload=metadata.
+- LOGO NOT FOUND: no logo file exists in the Drive folder (only a small logo printed on worker vests in some photos — not usable). Header keeps the text brand + ◆; `images/logo.png` slot still empty. Ask the client for the logo file.
+- Reviews: marquee now shows ONLY the 15 verified 5-star Google reviews (exact names/comments, Arabic kept as-is on both languages) + Review schema for those 15. 1-star/2-star cards removed. "See all reviews" link -> Google Maps cid 9659382004565307437. Spares (verified, not in marquee): محمد عويرة, Black man X I الرجل الأسود X.
+- New pages: `story.html` + `en/story.html` (project story, stages + verified review quote), `before-after.html` + `en/before-after.html` (3 BA sliders, honestly captioned as different project stages, not the same pool). Both in sitemap (32 URLs).
+- New features: pool visualizer (pools page, size input -> SVG sketch + WhatsApp), per-service WhatsApp greetings, seasonal free-survey banner (all pages), maintenance reminder signup (maintenance page, WhatsApp only, no storage), pool safety tips (pools page), gallery videos (projects page).
+- NOT built: equipment brands slider — only ONE brand verifiable from Drive photos (Emaux, on pump filters in WA0368/WA0380/WA0384/WA0400). A one-brand slider is pointless; left out pending more brand info from the client.
+- Videos NOT used: WA0272 (6 min walkthrough ending in a parking garage), WA0333 (9s vertical pool — small 368px, kept as spare), WA0342 (35s public plaza fountain in front of a restaurant — not clearly client work), WA0344 (33s screen recording of Google Maps — unusable).
+- Unusable photos (not used): palm-trunk closeups (WA0240/WA0269/WA0289), concrete defect/leak shots (WA0324/WA0328), watermarked sports pool (WA0381), scaffolding/worker closeups (WA0283/WA0287/WA0304/WA0309), slide under construction (WA0267). Near-duplicates noted: WA0315/WA0318 (same jacuzzi, 2 angles), WA0359/WA0362 (rooftop pool), WA0360/WA0361 (sauna purple LED), WA0248/WA0254/WA0259 (reflecting pool, dusk). No exact (md5) duplicates.
+- Performance: homepage first-viewport ≈ 1.2 MB (hero 171 KB + service cards ~360 KB + hero video 621 KB + CSS/JS 69 KB); all images lazy except hero; WebP full images mostly <200 KB (a few detailed 1600px files 230–290 KB at q56, only loaded on 1600px slots).
+- 10-year warranty wording still unverified with the client — keep the "confirm at contract" note.
