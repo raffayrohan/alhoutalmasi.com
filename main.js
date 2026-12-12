@@ -306,14 +306,62 @@ document.querySelectorAll('.estimator').forEach(function(box){
 });
 })();
 
-// v8.11 — What-we-do 01/02 switcher: one panel at a time, fade/slide on swap.
-document.querySelectorAll('.wwdsw').forEach(function(sw){
-  var tabs=sw.querySelectorAll('.wwdsw-tab'),panels=sw.querySelectorAll('.wwdsw-panel');
-  tabs.forEach(function(tab){
-    tab.addEventListener('click',function(){
-      var id=tab.getAttribute('aria-controls');
-      tabs.forEach(function(t){var on=t===tab;t.classList.toggle('active',on);t.setAttribute('aria-selected',on?'true':'false');});
-      panels.forEach(function(p){p.classList.toggle('active',p.id===id);});
+// v8.13 — hero headline entrance: split into word spans for staggered rise.
+// No-JS safe: without JS there are no .hw spans and the headline is plain visible text.
+(function(){
+  var h1=document.querySelector('.hero h1');
+  if(!h1)return;
+  var i=0;
+  function split(node){
+    Array.prototype.slice.call(node.childNodes).forEach(function(child){
+      if(child.nodeType===3){
+        var frag=document.createDocumentFragment();
+        child.textContent.split(/(\s+)/).forEach(function(part){
+          if(!part)return;
+          if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(part));return;}
+          var s=document.createElement('span');
+          s.className='hw';s.style.setProperty('--i',i++);
+          s.textContent=part;frag.appendChild(s);
+        });
+        node.replaceChild(frag,child);
+      }else if(child.nodeType===1){split(child);}
     });
+  }
+  split(h1);
+})();
+
+// v8.13 — What-we-do switcher (live New Pool mechanism): mobile accordion rows +
+// desktop far-side vertical tabs. Flex width transition .9s; the newly opened panel
+// fades+rises .62s after a .24s delay (CSS); the closing panel fades out .24s on
+// desktop / collapses .6s on mobile, then hides. Single-open, always one open;
+// clicking the open row is a no-op. Reduced motion: instant, no animation.
+(function(){
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.wwdsw-acc').forEach(function(acc){
+    var items=Array.prototype.slice.call(acc.querySelectorAll('.wwdsw-item'));
+    function panelOf(it){return it.querySelector('.wwdsw-panel');}
+    function headOf(it){return it.querySelector('.wwdsw-head');}
+    items.forEach(function(it){var p=panelOf(it);p.classList.toggle('active',it.classList.contains('active'));if(!it.classList.contains('active'))p.hidden=true;});
+    function open(it){
+      if(it.classList.contains('active'))return;
+      var mob=window.matchMedia('(max-width:900px)').matches;
+      items.forEach(function(other){
+        if(other===it||!other.classList.contains('active'))return;
+        var p=panelOf(other);
+        other.classList.remove('active');
+        p.classList.remove('active');
+        headOf(other).setAttribute('aria-expanded','false');
+        if(reduced){p.hidden=true;return;}
+        if(!mob)p.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out'});
+        setTimeout(function(){if(!other.classList.contains('active'))p.hidden=true;},mob?620:240);
+      });
+      var p=panelOf(it);
+      p.hidden=false;
+      void p.offsetHeight; // register the visible state before the open animation runs
+      it.classList.add('active');
+      p.classList.add('active');
+      headOf(it).setAttribute('aria-expanded','true');
+    }
+    items.forEach(function(it){headOf(it).addEventListener('click',function(){open(it);});});
   });
-});
+})();

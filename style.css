@@ -39,8 +39,19 @@ nav.main a:hover,nav.main a.active{color:var(--accent-t)}
 .hero .shade{position:absolute;inset:0;background:linear-gradient(rgba(11,34,48,.78),rgba(11,34,48,.55) 26%,rgba(11,34,48,.55))}
 .hero .wrap{position:relative;color:#fff;padding-top:120px;padding-bottom:72px;width:100%}
 .hero .kicker{color:#d8dee2}
-.hero h1{font-size:clamp(64px,8.4vw,108px);font-weight:300;line-height:1.08;max-width:900px;color:#fff}
+.hero h1{font-size:clamp(44px,6.4vw,84px);line-height:1.08;max-width:900px;color:#fff;text-wrap:balance}
 .hero h1 em{color:var(--accent-l)}
+/* v8.13 — hero entrance (New Pool editorial style): headline words rise + fade, staggered;
+   kicker/lede/CTA/stats follow. Transform/opacity only, no layout shift. No-JS safe:
+   without JS there are no .hw spans and the headline is plain visible text. */
+.hero h1 .hw{display:inline-block;animation:heroWord .9s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*90ms)}
+@keyframes heroWord{from{opacity:0;transform:translateY(.55em)}to{opacity:1;transform:none}}
+.hero .kicker,.hero p.lede,.hero .cta-row,.hero-stats{animation:heroFade .9s var(--ease) both}
+.hero .kicker{animation-delay:.05s}
+.hero p.lede{animation-delay:.45s}
+.hero .cta-row{animation-delay:.6s}
+.hero-stats{animation-delay:.75s}
+@keyframes heroFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .hero p.lede{font-size:clamp(18px,2vw,22px);color:#e8ecee;max-width:640px;margin-top:20px}
 .hero .cta-row{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
 .hero .btn.ghost{color:#fff;border-color:#fff}
@@ -55,10 +66,12 @@ nav.main a:hover,nav.main a.active{color:var(--accent-t)}
 .stats span{color:var(--muted)}
 /* two-col */
 .cols2{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:start}
-.commit{border-top:1px solid var(--line);padding:20px 0;transition:border-color .5s var(--ease)}
+.commit{border-top:1px solid var(--line);padding:24px 0 20px;transition:border-color .5s var(--ease)}
 .commit:first-of-type{margin-top:28px}
-.commit h3{font-size:21px;transition:color .5s var(--ease)}
-.commit p{color:var(--muted);margin-top:6px}
+.commit h3{font-size:27px;font-weight:400;line-height:1.3;margin-top:12px;overflow-wrap:break-word;hyphens:auto;transition:color .5s var(--ease)}
+.commit p{color:var(--muted);margin-top:10px;font-size:16px;line-height:1.7}
+.commit .num{display:block;margin-bottom:12px;color:var(--muted);font-weight:500;font-size:14px}
+.commit-grid .commit{min-width:0}
 /* reviews */
 .rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
 .rev{background:var(--white);border:1px solid var(--line);padding:24px;transition:transform .6s var(--ease),border-color .5s var(--ease)}
@@ -150,7 +163,7 @@ html[lang="en"] footer a:hover{transform:translateX(4px)}
 footer .copy{border-top:1px solid rgba(255,255,255,.16);margin-top:48px;padding-top:20px;font-size:14px;color:#8b959e}
 /* page hero (inner) — v8.4: +68px top offset so the fixed header never covers content */
 .ph{padding:140px 0 56px;border-top:0}
-.ph h1{font-size:clamp(50px,7.35vw,94px);font-weight:300;max-width:900px}
+.ph h1{font-size:clamp(38px,5.6vw,72px);max-width:900px}
 .ph p.lede{color:var(--muted);font-size:20px;max-width:680px;margin-top:16px}
 .ph img{width:100%;height:420px;object-fit:cover;margin-top:40px}
 .crumb{font-size:14px;color:var(--muted);margin-bottom:18px}
@@ -419,6 +432,7 @@ summary:hover{color:var(--accent-t)}
 .team article:hover h3{color:var(--accent-t)}
 @media (prefers-reduced-motion: reduce){
   .rev,.rev b,.type,.type img,.type h3,.ba figure img,.ba figure figcaption,.step,.step h3,.commit,.commit h3,.svc-name,.svc .num,.svc-plus,summary,.quote,.pj-filters button,.chips a,footer a,.wwd article h3,.team h3,.selproj .hs-card figcaption,.gal figcaption,.wwd a.more,.btn,.num{transition:none}
+  .hero h1 .hw,.hero .kicker,.hero p.lede,.hero .cta-row,.hero-stats{animation:none;opacity:1;transform:none}
 }
 
 /* v8.6 — header + hero + sections polish (Rohan live-site review 2026-12-12).
@@ -440,7 +454,7 @@ header[data-theme="hero"] nav.main a::after,header[data-theme="dark"] nav.main a
 
 /* ---- 3 — hero: content fits 100svh, stats pinned tight to the bottom ---- */
 .hero .wrap{padding-top:96px;padding-bottom:36px}
-.hero h1{font-size:clamp(64px,8.4vw,108px);font-weight:300}
+.hero h1{font-size:clamp(44px,6.4vw,84px)}
 .hero p.lede{margin-top:16px}
 .hero .cta-row{margin-top:24px}
 .hero-stats{margin-top:28px;padding-top:20px}
@@ -448,7 +462,7 @@ header[data-theme="hero"] nav.main a::after,header[data-theme="dark"] nav.main a
 /* ---- 1 — about: balance the short left column against the 4 commitments ---- */
 .cols2:has(.commit){align-items:stretch}
 .cols2:has(.commit)>div:first-child{display:flex;flex-direction:column;justify-content:center}
-.cols2:has(.commit) .commit{padding:14px 0}
+.cols2:has(.commit) .commit{padding:20px 0}
 .cols2:has(.commit) .commit:first-of-type{margin-top:16px}
 .more-link{display:inline-flex;align-items:center;min-height:44px;margin-top:24px;font-weight:700;color:var(--accent-t);text-decoration:none}
 .more-link .arr{display:inline-block;transition:transform .6s var(--ease)}
@@ -725,19 +739,32 @@ details[open ]>p{animation:faqIn .35s var(--ease)}
 /* v8.9 — before/after stage pairs: honest labels, no fake drag handle */
 .ba .stage-tag{display:inline-block;font-size:13px;font-weight:700;color:var(--accent-t);background:var(--skyband);padding:4px 10px;border-radius:99px;margin-bottom:6px}
 
-/* v8.11 — What-we-do 01/02 switcher */
-.wwdsw-grid{display:grid;grid-template-columns:280px 1fr;gap:40px;margin-top:40px;align-items:start}
-.wwdsw-tabs{display:flex;flex-direction:column;gap:12px}
-.wwdsw-tab{display:flex;align-items:baseline;gap:14px;text-align:start;background:none;border:1px solid var(--line);border-radius:999px;padding:14px 20px;cursor:pointer;font:inherit;color:var(--ink);transition:background-color .5s var(--ease),border-color .5s var(--ease),color .5s var(--ease)}
-.wwdsw-tab .num{font-size:15px}
+/* v8.13 — What-we-do: mobile accordion rows + desktop far-side vertical tabs.
+   Live New Pool mechanism: flex row, open item wide / closed item a narrow strip,
+   width transition .9s; open panel fades+rises .62s after a .24s delay; the plus
+   mark fades out on the open row (live: opacity 0, not a minus). */
+.wwdsw-acc{--wwdsw-gap:clamp(24px,3vw,44px);--wwdsw-strip:clamp(84px,7vw,112px);margin-top:40px;display:flex;gap:var(--wwdsw-gap);align-items:stretch;flex-wrap:nowrap}
+.wwdsw-item{width:calc((100% - var(--wwdsw-gap)) / 2);border-top:1px solid var(--line);min-width:0;flex:none;transition:width .9s var(--ease)}
+.wwdsw-item.active{width:calc(100% - var(--wwdsw-gap) - var(--wwdsw-strip))}
+.wwdsw-item:not(.active){width:var(--wwdsw-strip)}
+.wwdsw-head{width:100%;color:inherit;font:inherit;text-align:start;cursor:pointer;background:none;border:0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 clamp(14px,1.4vw,22px);padding:18px 0 22px}
+.wwdsw-head:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.wwdsw-head .num{letter-spacing:-.03em;color:var(--accent);font-size:clamp(40px,5vw,72px);font-weight:600;line-height:.92}
+.wwdsw-head:hover .wwdsw-tab-text{color:var(--accent-t)}
 .wwdsw-tab-text{font-weight:700;font-size:17px}
-.wwdsw-tab:hover{border-color:var(--accent)}
-.wwdsw-tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
-.wwdsw-tab.active .num{color:var(--accent)}
-.wwdsw-panels{min-width:0}
-.wwdsw-panel{display:none;background:var(--skyband);border:1px solid var(--line);overflow:hidden}
-.wwdsw-panel.active{display:block;animation:wwdswIn .6s var(--ease)}
-.wwdsw-panel img{width:100%;height:300px;object-fit:cover;transition:transform .9s var(--ease)}
+.wwdsw-item:not(.active) .wwdsw-head{grid-template-columns:1fr;align-content:start;justify-items:center;gap:20px;height:100%;padding:18px 0}
+.wwdsw-item:not(.active) .wwdsw-tab-text{writing-mode:vertical-rl;white-space:nowrap;transform:rotate(180deg)}
+.wwdsw-mark{width:18px;height:18px;color:var(--muted);position:relative;flex:none}
+.wwdsw-mark:before,.wwdsw-mark:after{content:"";inset-inline-start:0;width:18px;height:2px;transition:transform .6s var(--ease),opacity .4s var(--ease);background:currentColor;position:absolute;top:8px}
+.wwdsw-mark:after{transform:rotate(90deg)}
+.wwdsw-item.active .wwdsw-mark{opacity:0}
+.wwdsw-item:not(.active) .wwdsw-mark{display:none}
+.wwdsw-panel[hidden]{display:none}
+.wwdsw-panel{display:grid;background:var(--skyband);border:1px solid var(--line);overflow:hidden}
+.wwdsw-panel.active{animation:wwdswIn .62s var(--ease) .24s both}
+.wwdsw-panel-in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:stretch;gap:clamp(20px,2.4vw,36px);padding-bottom:6px}
+.wwdsw-media{position:relative;min-height:300px;overflow:hidden}
+.wwdsw-panel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
 .wwdsw-panel:hover img{transform:scale(1.03)}
 .wwdsw-panel .body{padding:24px 28px}
 .wwdsw-panel h3{font-size:25px}
@@ -748,21 +775,38 @@ details[open ]>p{animation:faqIn .35s var(--ease)}
 .wwdsw-panel a.more .arr{display:inline-block;transition:transform .6s var(--ease)}
 .wwdsw-panel a.more:hover .arr{transform:translateX(-6px)}
 html[lang="en"] .wwdsw-panel a.more:hover .arr{transform:translateX(6px)}
-@keyframes wwdswIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes wwdswIn{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
+.wwdsw-all{margin-top:24px}
+.wwdsw-all a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--accent-t);text-decoration:none;text-transform:uppercase;letter-spacing:.06em}
+.wwdsw-all a .arr{display:inline-block;transition:transform .6s var(--ease)}
+.wwdsw-all a:hover .arr{transform:translateX(-6px)}
+html[lang="en"] .wwdsw-all a:hover .arr{transform:translateX(6px)}
 @media (max-width:900px){
-  .wwdsw-grid{grid-template-columns:1fr;gap:20px;margin-top:28px}
-  .wwdsw-tabs{flex-direction:row}
-  .wwdsw-tab{flex:1;justify-content:center;padding:12px 10px}
-  .wwdsw-tab-text{font-size:15px}
-  .wwdsw-panel img{height:200px}
+  .wwdsw-acc{flex-wrap:wrap;gap:0;margin-top:28px}
+  .wwdsw-item,.wwdsw-item.active,.wwdsw-item:not(.active){width:100%}
+  .wwdsw-item:not(.active) .wwdsw-head{grid-template-columns:auto 1fr auto;justify-items:stretch;height:auto;padding:18px 0 22px}
+  .wwdsw-item:not(.active) .wwdsw-tab-text{writing-mode:horizontal-tb;white-space:normal;transform:none}
+  .wwdsw-item:not(.active) .wwdsw-mark{display:block}
+  .wwdsw-panel{grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
+  .wwdsw-panel.active{grid-template-rows:1fr;animation:none}
+  .wwdsw-panel:not(.active){border-width:0}
+  .wwdsw-panel-in{grid-template-columns:1fr;padding-bottom:26px;overflow:hidden;min-height:0;transition:opacity .5s var(--ease)}
+  .wwdsw-panel:not(.active) .wwdsw-panel-in{opacity:0}
+  .wwdsw-media{height:200px;min-height:0}
   .wwdsw-panel .body{padding:18px 20px}
 }
 /* v8.11 — commitments 2x2 on mobile */
 @media (max-width:900px){
-  .commit-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start;margin-top:20px}
-  .commit-grid .commit{padding:14px 0}
+  .commit-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;align-items:start;margin-top:20px}
+  .commit-grid .commit{padding:24px 0 16px}
   .commit-grid .commit:first-of-type{margin-top:0}
   .cols2 .commit-grid .commit:first-of-type{margin-top:0}
+}
+/* v8.13 — commitments: 4-across on desktop, homepage only */
+@media (min-width:901px){
+  .commit-home .commit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0 32px;align-items:start;margin-top:20px}
+  .commit-home .commit-grid .commit{padding:24px 0 20px}
+  .commit-home .commit-grid .commit:first-of-type{margin-top:0}
 }
 /* v8.11 — social icons */
 .social{display:flex;gap:12px;margin-top:10px}
@@ -776,7 +820,7 @@ footer .social a:hover{color:var(--accent);border-color:var(--accent);transform:
 .demo-banner{background:var(--skyband);border:1px solid var(--accent);color:var(--ink);font-weight:700;padding:16px 20px;border-radius:12px;margin-bottom:28px}
 @media (prefers-reduced-motion:reduce){
   .wwdsw-panel.active{animation:none}
-  .wwdsw-panel img,.wwdsw-tab{transition:none}
+  .wwdsw-panel img,.wwdsw-head,.wwdsw-item,.wwdsw-panel,.wwdsw-panel-in,.wwdsw-mark:before,.wwdsw-mark:after{transition:none}
 }
 /* v8.12 — footer copy-row links stay inline */
 .copy a{display:inline;min-height:auto;padding:0 2px}
