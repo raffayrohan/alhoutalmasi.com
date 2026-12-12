@@ -63,14 +63,29 @@ document.querySelectorAll('.selproj').forEach(function(sp){
   var mq=window.matchMedia('(min-width: 901px) and (min-aspect-ratio: 5/4)');
   var rtl=document.documentElement.dir==='rtl';
   var ticking=false, active=false;
+  // v8.17 — buttery scrub: the track eases toward the scroll target (lerp
+  // 0.16/frame via rAF) instead of tracking scroll 1:1. Snaps exactly to the
+  // target when close, so the end card still lands exactly at pin end.
+  var target=0, cur=0, raf=null, maxTravel=0;
+  function apply(){
+    track.style.transform='translateX('+((rtl?1:-1)*cur*maxTravel)+'px)';
+  }
+  function loop(){
+    raf=null;
+    cur+=(target-cur)*0.16;
+    if(Math.abs(target-cur)<0.0005){cur=target;}
+    apply();
+    if(cur!==target){raf=requestAnimationFrame(loop);}
+  }
+  function kick(){if(raf===null){raf=requestAnimationFrame(loop);}}
   function update(){
     ticking=false;
     var r=wrap.getBoundingClientRect();
     var topOff=parseFloat(window.getComputedStyle(view).top)||0;
     var total=r.height-view.offsetHeight-topOff;
-    var p=total>0?Math.min(1,Math.max(0,-r.top/total)):0;
-    var max=Math.max(0,track.scrollWidth-view.clientWidth);
-    track.style.transform='translateX('+((rtl?1:-1)*p*max)+'px)';
+    target=total>0?Math.min(1,Math.max(0,-r.top/total)):0;
+    maxTravel=Math.max(0,track.scrollWidth-view.clientWidth);
+    kick();
   }
   function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update);}}
   function enable(){
@@ -79,9 +94,11 @@ document.querySelectorAll('.selproj').forEach(function(sp){
     window.addEventListener('scroll',onScroll,{passive:true});
     window.addEventListener('resize',onScroll);
     update();
+    cur=target; apply();
   }
   function disable(){
     if(!active)return; active=false;
+    if(raf!==null){cancelAnimationFrame(raf);raf=null;}
     sp.classList.remove('hs-js');
     track.style.transform='';
     window.removeEventListener('scroll',onScroll);

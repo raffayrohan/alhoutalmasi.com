@@ -36,6 +36,13 @@ nav.main a:hover,nav.main a.active{color:var(--accent-t)}
 /* hero */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;padding:0;border-top:0}
 .hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* v8.17 — hero video (Ahmed trial): the fountain clip as full-screen hero
+   background. The dusk photo stays behind as poster/fallback; the shade
+   gradient stays above the video so the H1 stays readable. Desktop only:
+   the 13.8 MB clip is too heavy for mobile data and crops badly in portrait,
+   so phones keep the photo (with its Ken Burns zoom). Reduced-motion: photo. */
+.hero video.bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (max-width:900px){.hero video.bgv{display:none}}
 .hero .shade{position:absolute;inset:0;background:linear-gradient(rgba(11,34,48,.78),rgba(11,34,48,.55) 26%,rgba(11,34,48,.55))}
 .hero .wrap{position:relative;color:#fff;padding-top:120px;padding-bottom:72px;width:100%}
 .hero .kicker{color:#d8dee2}
@@ -222,7 +229,14 @@ footer .copy{border-top:1px solid rgba(255,255,255,.16);margin-top:48px;padding-
 .strip{background:var(--ink);color:#fff;overflow:hidden;padding:12px 0;border-top:0;font-size:15px;font-weight:700;letter-spacing:.02em}
 .strip-track{display:flex;align-items:center;gap:28px;width:max-content;white-space:nowrap;animation:strip 32s linear infinite}
 .strip-track i{color:var(--accent-l);font-style:normal}
-@keyframes strip{to{transform:translateX(-50%)}}
+/* v8.17 — RTL marquee direction + exact seam: in RTL the track is right-
+   aligned, so -50% slides it left OUT of the window (strip/marquee/reviews
+   all measured empty for most of the loop in AR — 0 visible cards at t=30s).
+   LTR keeps -50% but gains half a gap so the loop seam is exact (one set is
+   always half a gap wider than 50% of the track: strip gap 28 -> 14px). */
+@keyframes strip{to{transform:translateX(calc(-50% - 14px))}}
+@keyframes strip-rtl{to{transform:translateX(calc(50% + 14px))}}
+html[dir="rtl"] .strip-track{animation-name:strip-rtl}
 /* v8.8 — :hover pause only where a real hover exists. On touch, :hover sticks
    after a tap, so it fought the JS .paused toggle (tap again removed .paused
    but sticky hover kept the track paused; tapping another strip moved the
@@ -342,7 +356,12 @@ html[lang="en"] .selproj .hs-all{font-family:'Manrope','Cairo',sans-serif}
 /* ---- SAMPLE SECTIONS (X1–X7, LOCAL design preview only — replace with real details before any live push) ---- */
 /* X1/X2 — moving marquees (same loop pattern as the v8.3 trust strip) */
 .marq{overflow:hidden;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--white)}
-.marq-track{display:flex;align-items:center;gap:44px;width:max-content;white-space:nowrap;animation:strip 42s linear infinite;font-family:'Cairo','Tajawal',sans-serif;font-weight:800;font-size:22px;color:var(--ink)}
+.marq-track{display:flex;align-items:center;gap:44px;width:max-content;white-space:nowrap;animation:marqscroll 42s linear infinite;font-family:'Cairo','Tajawal',sans-serif;font-weight:800;font-size:30px;color:var(--ink)}
+/* v8.17 — marquee own keyframes (gap 44 -> 22px seam correction) + RTL
+   direction; font 22px -> 30px per Ahmed (clients BIGGER and CLEARER). */
+@keyframes marqscroll{to{transform:translateX(calc(-50% - 22px))}}
+@keyframes marqscroll-rtl{to{transform:translateX(calc(50% + 22px))}}
+html[dir="rtl"] .marq-track{animation-name:marqscroll-rtl}
 .marq-track i{color:var(--accent);font-style:normal}
 .marq:focus-within .marq-track,.marq.paused .marq-track{animation-play-state:paused}
 @media (hover:hover){.marq:hover .marq-track{animation-play-state:paused}}
@@ -483,7 +502,16 @@ html[lang="en"] .more-link:hover .arr{transform:translateX(6px)}
 .rev-marq .rev-grid .rev{flex:0 0 min(82vw,380px)}
 .rev-marq:focus-within .rev-grid,.rev-marq.paused .rev-grid{animation-play-state:paused}
 @media (hover:hover){.rev-marq:hover .rev-grid{animation-play-state:paused}}
-@keyframes revscroll{to{transform:translateX(-50%)}}
+/* v8.17 — reviews RTL direction + exact seam (gap 20 -> 10px). LTR: -50% - 10px;
+   RTL: +50% + 10px (track is right-aligned; -50% emptied the window). */
+@keyframes revscroll{to{transform:translateX(calc(-50% - 10px))}}
+@keyframes revscroll-rtl{to{transform:translateX(calc(50% + 10px))}}
+html[dir="rtl"] .rev-marq .rev-grid{animation-name:revscroll-rtl}
+/* v8.17 — reduced-motion must still win in RTL: the html[dir="rtl"] rules above
+   (0,2,1) outrank the earlier animation:none rules, so re-assert them here. */
+@media (prefers-reduced-motion: reduce){
+  html[dir="rtl"] .strip-track,html[dir="rtl"] .marq-track,html[dir="rtl"] .rev-marq .rev-grid{animation:none}
+}
 @media (prefers-reduced-motion: reduce){
   .rev-marq .rev-grid{animation:none}
   .rev-marq{overflow-x:auto}
@@ -599,12 +627,15 @@ header[data-theme="band"]{background:rgba(217,237,247,.94);backdrop-filter:blur(
    Before: card 360x347, img 260, radius 12, gap 16, track 2616, travel 1464,
    pin 320vh. After: card 320 wide, img 240 (4/3), radius 14, gap 24,
    track ~2408, travel ~1256, pin 260vh. */
+/* v8.17 — Ahmed: showcase photos BIGGER (cards 320->440, images 240->330,
+   end card bigger + bigger type); pin 260vh->300vh so the scrub stays gentle
+   with the wider track (travel ~2072px at 1280). */
 .selproj .hs-track{gap:24px}
-.selproj .hs-card{flex:0 0 min(78vw,320px);border-radius:14px}
-.selproj .hs-card img{height:240px;border-radius:14px 14px 0 0}
+.selproj .hs-card{flex:0 0 min(78vw,440px);border-radius:14px}
+.selproj .hs-card img{height:330px;border-radius:14px 14px 0 0}
 .selproj .hs-card figcaption{padding:14px 18px 16px}
-.selproj .hs-all{flex:0 0 min(78vw,320px);min-height:320px;border-radius:14px}
-.selproj.hs-js .hs-wrap{height:260vh}
+.selproj .hs-all{flex:0 0 min(78vw,440px);min-height:420px;border-radius:14px;font-size:34px}
+.selproj.hs-js .hs-wrap{height:300vh}
 
 /* ---- req 5 — projects page grid: denser, 4/3 media ----
    Before: 2 cols, img 340 (card ~566 wide, ~380 tall). After: 3 cols at
@@ -872,7 +903,7 @@ footer .social a:hover{color:var(--accent);border-color:var(--accent);transform:
   .gal.night-grid img{height:240px}
   .fq-mark{font-size:72px}
 }
-@media (prefers-reduced-motion:reduce){.hero img.bg{animation:none}}
+@media (prefers-reduced-motion:reduce){.hero img.bg{animation:none}.hero video.bgv{display:none}}
 
 /* v8.16b — engineering row photos (Rohan: photos in ALL 6 rows, like NP Hydraulics) + smoother accordion/switcher */
 /* A: 3-photo row inside each open engineering row; .gal class gives the existing lightbox for free */
