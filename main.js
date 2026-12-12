@@ -162,17 +162,26 @@ document.querySelectorAll('.steps').forEach(function(st){
   },{threshold:.3});
   io2.observe(st);
 });
-// accordion (technical services)
+// accordion (technical services) — v8.16b: measured max-height so the open row
+// (now taller with photos) never clips and never leaves a gap; .6s var(--ease).
+// Photos fade in via CSS (.svc-photos opacity, .12s delay). Resize recomputes
+// the open row; reduced motion gets the instant value (transition:none in CSS).
 document.querySelectorAll('.svc.acc').forEach(function(acc){
   var head=acc.querySelector('.svc-head'),body=acc.querySelector('.svc-body');
   if(!head||!body)return;
+  function setH(open){body.style.maxHeight=open?body.scrollHeight+'px':'0px';}
+  // Row 01 ships open in the HTML: give it its measured height on load, or the
+  // 900px CSS fallback clips it on narrow screens (content is ~1100px at 390px).
+  if(acc.classList.contains('open'))setH(true);
+  window.addEventListener('load',function(){if(acc.classList.contains('open'))setH(true);});
   head.addEventListener('click',function(){
     var isOpen=acc.classList.contains('open');
     var sec=acc.closest('section');
     var scope=sec?sec.querySelectorAll('.svc.acc'):document.querySelectorAll('.svc.acc');
-    scope.forEach(function(o){o.classList.remove('open');var h=o.querySelector('.svc-head');if(h)h.setAttribute('aria-expanded','false');});
-    if(!isOpen){acc.classList.add('open');head.setAttribute('aria-expanded','true');}
+    scope.forEach(function(o){o.classList.remove('open');var h=o.querySelector('.svc-head');if(h)h.setAttribute('aria-expanded','false');var b=o.querySelector('.svc-body');if(b)b.style.maxHeight='0px';});
+    if(!isOpen){acc.classList.add('open');head.setAttribute('aria-expanded','true');setH(true);}
   });
+  window.addEventListener('resize',function(){if(acc.classList.contains('open'))setH(true);});
 });
 var b=document.querySelector('.burger'),n=document.getElementById('mainNav');
 if(b&&n){b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');if(header){header.classList.toggle('menu-open',o);applyHeaderTheme();}});}
@@ -331,9 +340,10 @@ document.querySelectorAll('.estimator').forEach(function(box){
 })();
 
 // v8.13 — What-we-do switcher (live New Pool mechanism): mobile accordion rows +
-// desktop far-side vertical tabs. Flex width transition .9s; the newly opened panel
-// fades+rises .62s after a .24s delay (CSS); the closing panel fades out .24s on
-// desktop / collapses .6s on mobile, then hides. Single-open, always one open;
+// desktop far-side vertical tabs. Flex width transition .9s; v8.16b crossfade: the
+// newly opened panel fades+rises .55s starting immediately (CSS, no delay) while
+// the closing panel fades out .3s on desktop / collapses .6s on mobile, then hides.
+// Single-open, always one open;
 // clicking the open row is a no-op. Reduced motion: instant, no animation.
 (function(){
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -352,8 +362,8 @@ document.querySelectorAll('.estimator').forEach(function(box){
         p.classList.remove('active');
         headOf(other).setAttribute('aria-expanded','false');
         if(reduced){p.hidden=true;return;}
-        if(!mob)p.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out'});
-        setTimeout(function(){if(!other.classList.contains('active'))p.hidden=true;},mob?620:240);
+        if(!mob)p.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-out'});
+        setTimeout(function(){if(!other.classList.contains('active'))p.hidden=true;},mob?620:300);
       });
       var p=panelOf(it);
       p.hidden=false;
