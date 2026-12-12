@@ -171,14 +171,26 @@ document.querySelectorAll('.svc.acc').forEach(function(acc){
 });
 var b=document.querySelector('.burger'),n=document.getElementById('mainNav');
 if(b&&n){b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');if(header){header.classList.toggle('menu-open',o);applyHeaderTheme();}});}
-// quote forms (homepage + contact share .quote-form)
+// v8.9 — novalidate: native validation on hidden-step controls used to kill
+// the submit silently (contact form: invalid email / empty city). The JS
+// handler below owns ALL validation and shows .err messages + jumps back.
 document.querySelectorAll('.quote-form').forEach(function(form){
+  form.setAttribute('novalidate','');
   var steps=form.querySelectorAll('.qstep'),cur=0;
   function show(i){steps.forEach(function(s,j){s.classList.toggle('on',j===i);});cur=i;}
   show(0);
   form.querySelectorAll('[data-next]').forEach(function(btn){btn.addEventListener('click',function(){
-    if(cur===0){var any=form.querySelectorAll('.checks input:checked').length;var e=form.querySelector('.err-svc');if(!any){if(e)e.style.display='block';return;}if(e)e.style.display='none';}
-    if(cur===1){var ph=form.querySelector('input[name=phone]');var e=form.querySelector('.err-phone');if(!/^05\d{8}$/.test(ph.value.trim())){if(e)e.style.display='block';return;}if(e)e.style.display='none';}
+    if(cur===0){var any=form.querySelectorAll('.checks input:checked').length;var e=form.querySelector('.err-svc');if(!any){if(e)e.style.display='block';return;}if(e)e.style.display='none';
+      // v8.9 — contact form keeps city on step 1: validate it here, while it is
+      // visible, instead of letting submit die on the hidden control.
+      // Step-scoped: the home form's city lives on step 3, not step 1.
+      var cty=steps[0].querySelector('input[name=city]');var ec=form.querySelector('.err-city');
+      if(cty&&!cty.value.trim()){if(ec)ec.style.display='block';return;}if(ec)ec.style.display='none';}
+    if(cur===1){var ph=form.querySelector('input[name=phone]');var e=form.querySelector('.err-phone');if(!/^05\d{8}$/.test(ph.value.trim())){if(e)e.style.display='block';return;}if(e)e.style.display='none';
+      // v8.9 — contact form keeps email on step 2: validate it here, while visible.
+      // Step-scoped (the home form has no email field on this step).
+      var em1=steps[1].querySelector('input[name=email]');var ee1=form.querySelector('.err-email');
+      if(em1&&em1.value.trim()&&!em1.validity.valid){if(ee1)ee1.style.display='block';return;}if(ee1)ee1.style.display='none';}
     show(Math.min(cur+1,steps.length-1));
   });});
   form.querySelectorAll('[data-prev]').forEach(function(btn){btn.addEventListener('click',function(){show(Math.max(cur-1,0));});});
@@ -227,6 +239,50 @@ document.querySelectorAll('.quote-form').forEach(function(form){
     window.open('https://wa.me/966546565214?text='+msg,'_blank');
   });
 });
+// v8.9 — click-to-load videos: <source> ships as data-src only, so the
+// Projects page no longer fetches video chunks on load. Tapping the overlay
+// wires the real src in, then loads + plays. Posters stay visible until then.
+document.querySelectorAll('.vid').forEach(function(box){
+  var v=box.querySelector('video'),btn=box.querySelector('.vid-play');
+  if(!v||!btn)return;
+  btn.addEventListener('click',function(){
+    var s=v.querySelector('source[data-src]');
+    if(s){s.setAttribute('src',s.getAttribute('data-src'));s.removeAttribute('data-src');}
+    btn.style.display='none';
+    try{v.load();var p=v.play();if(p&&p.catch)p.catch(function(){});}catch(e){}
+  });
+});
+// v8.9 — gallery lightbox (audit #16): clicking a project photo opens it large
+// with caption + prev/next. Only visible (unfiltered) figures are navigable.
+(function(){
+  var dlg=document.createElement('div');
+  dlg.className='lb';dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');
+  dlg.innerHTML='<button type="button" class="lb-x" aria-label="Close">\u00d7</button><button type="button" class="lb-prev" aria-label="Previous">\u2039</button><figure><img alt=""><figcaption></figcaption></figure><button type="button" class="lb-next" aria-label="Next">\u203a</button>';
+  document.body.appendChild(dlg);
+  var img=dlg.querySelector('img'),cap=dlg.querySelector('figcaption'),figs=[],idx=0;
+  function fullSrc(src){return src.indexOf('-sm.webp')>-1?src.replace('-sm.webp','.webp'):src;}
+  function show(i){
+    idx=(i+figs.length)%figs.length;
+    var f=figs[idx],im=f.querySelector('img');
+    img.src=fullSrc(im.getAttribute('src'));img.alt=im.getAttribute('alt')||'';
+    var c=f.querySelector('figcaption');cap.textContent=c?c.textContent:'';
+    dlg.classList.add('open');document.body.style.overflow='hidden';
+  }
+  function close(){dlg.classList.remove('open');document.body.style.overflow='';}
+  dlg.querySelector('.lb-x').addEventListener('click',close);
+  dlg.querySelector('.lb-prev').addEventListener('click',function(){show(idx-1);});
+  dlg.querySelector('.lb-next').addEventListener('click',function(){show(idx+1);});
+  dlg.addEventListener('click',function(ev){if(ev.target===dlg)close();});
+  document.addEventListener('keydown',function(ev){if(!dlg.classList.contains('open'))return;
+    if(ev.key==='Escape')close();else if(ev.key==='ArrowLeft')show(idx-1);else if(ev.key==='ArrowRight')show(idx+1);});
+  document.querySelectorAll('.gal').forEach(function(g){
+    g.addEventListener('click',function(ev){
+      var f=ev.target.closest('figure');if(!f)return;
+      figs=Array.prototype.slice.call(g.querySelectorAll('figure')).filter(function(x){return x.style.display!=='none'&&x.offsetParent!==null;});
+      show(figs.indexOf(f));
+    });
+  });
+})();
 // estimator
 document.querySelectorAll('.estimator').forEach(function(box){
   var calc=box.querySelector('[data-calc]'),out=box.querySelector('.est-out');
