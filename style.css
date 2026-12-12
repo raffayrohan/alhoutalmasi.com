@@ -202,7 +202,13 @@ footer .copy{border-top:1px solid rgba(255,255,255,.16);margin-top:48px;padding-
 .strip-track{display:flex;align-items:center;gap:28px;width:max-content;white-space:nowrap;animation:strip 32s linear infinite}
 .strip-track i{color:var(--accent-l);font-style:normal}
 @keyframes strip{to{transform:translateX(-50%)}}
-.strip:hover .strip-track,.strip:focus-within .strip-track,.strip.paused .strip-track{animation-play-state:paused}
+/* v8.8 — :hover pause only where a real hover exists. On touch, :hover sticks
+   after a tap, so it fought the JS .paused toggle (tap again removed .paused
+   but sticky hover kept the track paused; tapping another strip moved the
+   stuck hover and released the first one). :focus-within + .paused stay
+   active on all devices; touch is governed only by the tap toggle. */
+.strip:focus-within .strip-track,.strip.paused .strip-track{animation-play-state:paused}
+@media (hover:hover){.strip:hover .strip-track{animation-play-state:paused}}
 .strip,.marq{cursor:pointer}
 /* reveal-on-scroll (hidden state gated on html.js so no-JS never hides content) */
 html.js .rv{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1.2s var(--ease)}
@@ -314,7 +320,8 @@ html[lang="en"] .selproj .hs-all{font-family:'Manrope','Cairo',sans-serif}
 .marq{overflow:hidden;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--white)}
 .marq-track{display:flex;align-items:center;gap:44px;width:max-content;white-space:nowrap;animation:strip 42s linear infinite;font-family:'Cairo','Tajawal',sans-serif;font-weight:800;font-size:22px;color:var(--ink)}
 .marq-track i{color:var(--accent);font-style:normal}
-.marq:hover .marq-track,.marq:focus-within .marq-track,.marq.paused .marq-track{animation-play-state:paused}
+.marq:focus-within .marq-track,.marq.paused .marq-track{animation-play-state:paused}
+@media (hover:hover){.marq:hover .marq-track{animation-play-state:paused}}
 html[lang="en"] .marq-track{font-family:'Manrope','Cairo',sans-serif}
 .marq-kick{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
 /* X3 — hero bottom stats */
@@ -449,7 +456,8 @@ html[lang="en"] .more-link:hover .arr{transform:translateX(6px)}
 .rev-marq{overflow:hidden;margin-top:40px;cursor:pointer}
 .rev-marq .rev-grid{display:flex;gap:20px;width:max-content;margin-top:0;animation:revscroll 90s linear infinite}
 .rev-marq .rev-grid .rev{flex:0 0 min(82vw,380px)}
-.rev-marq:hover .rev-grid,.rev-marq:focus-within .rev-grid,.rev-marq.paused .rev-grid{animation-play-state:paused}
+.rev-marq:focus-within .rev-grid,.rev-marq.paused .rev-grid{animation-play-state:paused}
+@media (hover:hover){.rev-marq:hover .rev-grid{animation-play-state:paused}}
 @keyframes revscroll{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion: reduce){
   .rev-marq .rev-grid{animation:none}
