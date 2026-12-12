@@ -63,36 +63,48 @@ document.querySelectorAll('.selproj').forEach(function(sp){
   var mq=window.matchMedia('(min-width: 901px) and (min-aspect-ratio: 5/4)');
   var rtl=document.documentElement.dir==='rtl';
   var ticking=false, active=false;
-  // v8.17 — buttery scrub: the track eases toward the scroll target (lerp
-  // 0.16/frame via rAF) instead of tracking scroll 1:1. Snaps exactly to the
-  // target when close, so the end card still lands exactly at pin end.
-  var target=0, cur=0, raf=null, maxTravel=0;
+  // v8.18 — buttery scrub: TIME-BASED exponential smoothing (tau = 50ms)
+  // instead of the v8.17 frame-count lerp (0.16/frame). The frame lerp trailed
+  // the scroll by ~120px at normal wheel speed (~240px on a fast flick) and
+  // its feel changed with refresh rate (60Hz vs 120Hz phones). Tau-based
+  // smoothing is frame-rate independent: same glide on every screen, tight
+  // tracking (~50px trail at 1000px/s) with the steps still eased out.
+  // Snaps exactly to the target when close, so the end card still lands
+  // exactly at pin end. Layout reads are cached (maxTravel/topOff change
+  // only on resize); only the wrap rect is read per scroll frame.
+  var target=0, cur=0, raf=null, maxTravel=0, topOff=0, lastT=0;
   function apply(){
     track.style.transform='translateX('+((rtl?1:-1)*cur*maxTravel)+'px)';
   }
-  function loop(){
+  function loop(t){
     raf=null;
-    cur+=(target-cur)*0.16;
+    var dt=lastT?Math.min(50,t-lastT):16.7;
+    lastT=t;
+    cur+=(target-cur)*(1-Math.exp(-dt/50));
     if(Math.abs(target-cur)<0.0005){cur=target;}
     apply();
     if(cur!==target){raf=requestAnimationFrame(loop);}
   }
-  function kick(){if(raf===null){raf=requestAnimationFrame(loop);}}
+  function kick(){if(raf===null){lastT=0;raf=requestAnimationFrame(loop);}}
+  function measure(){
+    topOff=parseFloat(window.getComputedStyle(view).top)||0;
+    maxTravel=Math.max(0,track.scrollWidth-view.clientWidth);
+  }
   function update(){
     ticking=false;
     var r=wrap.getBoundingClientRect();
-    var topOff=parseFloat(window.getComputedStyle(view).top)||0;
     var total=r.height-view.offsetHeight-topOff;
     target=total>0?Math.min(1,Math.max(0,-r.top/total)):0;
-    maxTravel=Math.max(0,track.scrollWidth-view.clientWidth);
     kick();
   }
   function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update);}}
+  function onResize(){measure();onScroll();}
   function enable(){
     if(active)return; active=true;
     sp.classList.add('hs-js');
+    measure();
     window.addEventListener('scroll',onScroll,{passive:true});
-    window.addEventListener('resize',onScroll);
+    window.addEventListener('resize',onResize);
     update();
     cur=target; apply();
   }
@@ -102,7 +114,7 @@ document.querySelectorAll('.selproj').forEach(function(sp){
     sp.classList.remove('hs-js');
     track.style.transform='';
     window.removeEventListener('scroll',onScroll);
-    window.removeEventListener('resize',onScroll);
+    window.removeEventListener('resize',onResize);
   }
   function applyMQ(){ if(mq.matches)enable(); else disable(); }
   if(mq.addEventListener)mq.addEventListener('change',applyMQ);
