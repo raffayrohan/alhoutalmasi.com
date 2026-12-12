@@ -85,9 +85,9 @@ nav.main a:hover,nav.main a.active{color:var(--accent-t)}
 .wwd .body{padding:28px}
 .wwd h3{font-size:25px;transition:color .5s var(--ease)}
 .wwd ul{list-style:none;margin-top:14px}
-.wwd li,.plain li{padding:7px 0 7px 22px;position:relative;color:var(--ink)}
+.wwd li,.plain li{padding:7px 0;padding-inline-start:22px;position:relative;color:var(--ink)}
 .wwd li:before,.plain li:before{content:"";position:absolute;inset-inline-start:0;top:calc(7px + .85em - 1px);width:10px;height:2px;background:var(--accent)}
-.wwd a.more{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;font-weight:700;color:var(--accent-t);text-decoration:none;text-align:center}
+.wwd a.more{display:flex;width:fit-content;margin-inline:auto;justify-content:center;align-items:center;min-height:44px;margin-top:16px;font-weight:700;color:var(--accent-t);text-decoration:none;text-align:center}
 /* numbered services — accordion */
 .svc{border-top:1px solid var(--line)}
 .svc:first-of-type{margin-top:36px}
@@ -98,7 +98,7 @@ nav.main a:hover,nav.main a.active{color:var(--accent-t)}
 .svc.open .svc-body{max-height:420px}
 .eng .svc-body p{color:var(--on-dark);font-size:16px;line-height:1.7;margin-top:14px;max-width:760px}
 .svc-body ul{list-style:none;margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 24px}
-.svc-body li{padding:6px 0 6px 20px;position:relative;font-size:16px;color:var(--ink)}
+.svc-body li{padding:6px 0;padding-inline-start:20px;position:relative;font-size:16px;color:var(--ink)}
 .svc-body li:before{content:"";position:absolute;inset-inline-start:0;top:calc(6px + .85em - 1px);width:9px;height:2px;background:var(--accent)}
 .svc-plus{width:36px;height:36px;border:1px solid var(--accent);border-radius:50%;position:relative;flex-shrink:0;margin-top:0;transition:transform .5s var(--ease),border-color .5s var(--ease)}
 .svc-plus:before,.svc-plus:after{content:"";position:absolute;top:50%;left:50%;width:16px;height:2px;background:var(--accent);transform:translate(-50%,-50%)}
@@ -122,7 +122,7 @@ nav.main a:hover,nav.main a.active{color:var(--accent-t)}
 .war h2 em{color:var(--accent-l)}
 .war p{color:#c9d1d6;max-width:680px;margin-top:14px}
 .war ul{list-style:none;margin-top:24px}
-.war li{padding:10px 0 10px 22px;position:relative;border-top:1px solid rgba(255,255,255,.16)}
+.war li{padding:10px 0;padding-inline-start:22px;position:relative;border-top:1px solid rgba(255,255,255,.16)}
 .war li:before{content:"";position:absolute;inset-inline-start:0;top:calc(10px + .85em - 1px);width:10px;height:2px;background:var(--accent-l)}
 /* faq */
 details{border-top:1px solid var(--line);padding:20px 0}
@@ -552,7 +552,7 @@ html[lang="ar"] .selproj .hs-card figcaption .hs-meta{letter-spacing:0}
 .wwd h3{font-size:20px}
 .wwd ul{margin-top:10px}
 @media(max-width:900px){.wwd img{height:170px}.wwd .body{padding:14px 16px}}
-.wwd li{padding:5px 0 5px 22px}
+.wwd li{padding:5px 0;padding-inline-start:22px}
 .wwd li:before{top:calc(5px + .85em - 1px)}
 .wwd a.more{margin-top:12px}
 
@@ -656,8 +656,12 @@ header[data-theme="band"]{background:rgba(217,237,247,.94);backdrop-filter:blur(
   .steps.in .step:nth-child(5)::before{transition-delay:1.35s}
 }
 
-/* ---- E — marquee edge fade (NP language) on strip + marquees + reviews ---- */
-.marq,.rev-marq,.strip{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent)}
+/* ---- E — marquee edge fade (NP language) on strip + marquees ----
+   v8.15: .rev-marq REMOVED from the fade — the 6% mask washed out the edge
+   review cards' text (left card unreadable in Rohan's screenshot); reviews
+   must stay 100% opaque. Strips/marquees keep the fade (single-word names). */
+.marq,.strip{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent)}
+.rev-marq{-webkit-mask-image:none;mask-image:none}
 
 /* ---- req 4 — FAQ: plus marker that turns, gentle open fade (content untouched) ---- */
 details summary{display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -776,9 +780,9 @@ details[open ]>p{animation:faqIn .35s var(--ease)}
 .wwdsw-panel .body{padding:24px 28px}
 .wwdsw-panel h3{font-size:25px}
 .wwdsw-panel ul{list-style:none;margin-top:14px}
-.wwdsw-panel li{padding:7px 0 7px 22px;position:relative;color:var(--ink)}
+.wwdsw-panel li{padding:7px 0;padding-inline-start:22px;position:relative;color:var(--ink)}
 .wwdsw-panel li:before{content:"";position:absolute;inset-inline-start:0;top:calc(7px + .85em - 1px);width:10px;height:2px;background:var(--accent)}
-.wwdsw-panel a.more{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;font-weight:700;color:var(--accent-t);text-decoration:none;text-align:center}
+.wwdsw-panel a.more{display:flex;width:fit-content;margin-inline:auto;justify-content:center;align-items:center;min-height:44px;margin-top:16px;font-weight:700;color:var(--accent-t);text-decoration:none;text-align:center}
 .wwdsw-panel a.more .arr{display:inline-block;transition:transform .6s var(--ease)}
 .wwdsw-panel a.more:hover .arr{transform:translateX(-6px)}
 html[lang="en"] .wwdsw-panel a.more:hover .arr{transform:translateX(6px)}
