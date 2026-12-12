@@ -23,7 +23,9 @@ function applyHeaderTheme(){
     var el=headerSurfaceAtMid();
     if(el){
       if(el.classList.contains('hero'))theme='hero';
-      else if(el.classList.contains('strip')||el.classList.contains('war')||el.tagName==='FOOTER')theme='dark';
+      else if(el.classList.contains('strip')||el.classList.contains('war')||el.classList.contains('eng')||el.tagName==='FOOTER')theme='dark';
+      else if(el.classList.contains('mist-sec'))theme='mist';
+      else if(el.classList.contains('band-sec'))theme='band';
     }
   }
   header.setAttribute('data-theme',theme);
@@ -47,16 +49,16 @@ if(header){
 document.querySelectorAll('.strip,.marq,.rev-marq').forEach(function(s){
   s.addEventListener('click',function(){s.classList.toggle('paused');});
 });
-// v8.4 B5 — selected projects horizontal scroll (sticky viewport + scroll-linked track).
-// No library; passive scroll + rAF. RTL pages translate the track the other way.
-// Reduced-motion or no-JS: the row stays a natively swipeable horizontal strip.
+// v8.7 — selected projects horizontal scroll (sticky viewport + scroll-linked track).
+// DESKTOP ONLY (min-width:901px). On mobile (<=900px) the pin is disabled and the
+// row is a native swipe row (CSS); reduced-motion or no-JS: same native row.
 document.querySelectorAll('.selproj').forEach(function(sp){
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var wrap=sp.querySelector('.hs-wrap'),view=sp.querySelector('.hs-view'),track=sp.querySelector('.hs-track');
   if(!wrap||!view||!track)return;
-  sp.classList.add('hs-js');
+  var mq=window.matchMedia('(min-width: 901px)');
   var rtl=document.documentElement.dir==='rtl';
-  var ticking=false;
+  var ticking=false, active=false;
   function update(){
     ticking=false;
     var r=wrap.getBoundingClientRect();
@@ -66,9 +68,35 @@ document.querySelectorAll('.selproj').forEach(function(sp){
     track.style.transform='translateX('+((rtl?1:-1)*p*max)+'px)';
   }
   function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update);}}
-  window.addEventListener('scroll',onScroll,{passive:true});
-  window.addEventListener('resize',onScroll);
-  update();
+  function enable(){
+    if(active)return; active=true;
+    sp.classList.add('hs-js');
+    window.addEventListener('scroll',onScroll,{passive:true});
+    window.addEventListener('resize',onScroll);
+    update();
+  }
+  function disable(){
+    if(!active)return; active=false;
+    sp.classList.remove('hs-js');
+    track.style.transform='';
+    window.removeEventListener('scroll',onScroll);
+    window.removeEventListener('resize',onScroll);
+  }
+  function applyMQ(){ if(mq.matches)enable(); else disable(); }
+  if(mq.addEventListener)mq.addEventListener('change',applyMQ);
+  else if(mq.addListener)mq.addListener(applyMQ);
+  applyMQ();
+});
+// v8.7 — FAQ single-open: opening one <details> closes the others in the same
+// section (all FAQ groups sitewide; content untouched). A lone <details> with
+// no open siblings is unaffected.
+document.querySelectorAll('details').forEach(function(d){
+  d.addEventListener('toggle',function(){
+    if(!d.open)return;
+    var scope=d.closest('section')||d.parentElement;
+    if(!scope)return;
+    scope.querySelectorAll('details').forEach(function(o){if(o!==d&&o.open)o.open=false;});
+  });
 });
 // v8.4 X7 — projects filter pills (sample categories; only present on projects pages)
 document.querySelectorAll('.pj-filters').forEach(function(bar){
