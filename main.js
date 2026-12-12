@@ -305,3 +305,15 @@ document.querySelectorAll('.estimator').forEach(function(box){
   });
 });
 })();
+
+// v8.11 — What-we-do 01/02 switcher: one panel at a time, fade/slide on swap.
+document.querySelectorAll('.wwdsw').forEach(function(sw){
+  var tabs=sw.querySelectorAll('.wwdsw-tab'),panels=sw.querySelectorAll('.wwdsw-panel');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click',function(){
+      var id=tab.getAttribute('aria-controls');
+      tabs.forEach(function(t){var on=t===tab;t.classList.toggle('active',on);t.setAttribute('aria-selected',on?'true':'false');});
+      panels.forEach(function(p){p.classList.toggle('active',p.id===id);});
+    });
+  });
+});
