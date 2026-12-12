@@ -50,19 +50,24 @@ document.querySelectorAll('.strip,.marq,.rev-marq').forEach(function(s){
   s.addEventListener('click',function(){s.classList.toggle('paused');});
 });
 // v8.7 — selected projects horizontal scroll (sticky viewport + scroll-linked track).
-// DESKTOP ONLY (min-width:901px). On mobile (<=900px) the pin is disabled and the
-// row is a native swipe row (CSS); reduced-motion or no-JS: same native row.
+// v8.10 — DESKTOP LANDSCAPE ONLY (min-width:901px AND aspect >= 5/4). A phone in
+// desktop mode has a very tall viewport (aspect ~0.5): the pin is disabled there
+// and the row is a native swipe row, so no giant blank beige area. View height is
+// capped at 780px and centred (top offset), pin shortened to 200vh; travel p is
+// computed from the true stick travel so the end card is reached exactly at pin end.
+// Mobile (<=900px), reduced-motion or no-JS: same native swipe row.
 document.querySelectorAll('.selproj').forEach(function(sp){
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var wrap=sp.querySelector('.hs-wrap'),view=sp.querySelector('.hs-view'),track=sp.querySelector('.hs-track');
   if(!wrap||!view||!track)return;
-  var mq=window.matchMedia('(min-width: 901px)');
+  var mq=window.matchMedia('(min-width: 901px) and (min-aspect-ratio: 5/4)');
   var rtl=document.documentElement.dir==='rtl';
   var ticking=false, active=false;
   function update(){
     ticking=false;
     var r=wrap.getBoundingClientRect();
-    var total=r.height-window.innerHeight;
+    var topOff=parseFloat(window.getComputedStyle(view).top)||0;
+    var total=r.height-view.offsetHeight-topOff;
     var p=total>0?Math.min(1,Math.max(0,-r.top/total)):0;
     var max=Math.max(0,track.scrollWidth-view.clientWidth);
     track.style.transform='translateX('+((rtl?1:-1)*p*max)+'px)';

@@ -83,7 +83,7 @@ nav.main a:hover,nav.main a.active{color:var(--accent-t)}
 .svc-name{font-family:'Cairo',sans-serif;font-weight:800;font-size:24px;display:block;line-height:1.25;transition:color .5s var(--ease)}
 .svc-desc{color:var(--muted);display:block;margin-top:6px;max-width:720px}
 .svc-body{overflow:hidden;max-height:0;transition:max-height .35s ease}
-.svc.open .svc-body{max-height:420px}
+.svc.open .svc-body{max-height:280px}
 .svc-body ul{list-style:none;margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 24px}
 .svc-body li{padding:6px 0 6px 20px;position:relative;font-size:16px;color:var(--ink)}
 .svc-body li:before{content:"";position:absolute;inset-inline-start:0;top:15px;width:9px;height:2px;background:var(--accent)}
@@ -297,8 +297,8 @@ header.menu-open .burger{color:var(--ink)}
 .selproj .hs-all:hover .arr{transform:translateX(-6px)}
 html[lang="en"] .selproj .hs-all:hover .arr{transform:translateX(6px)}
 html[lang="en"] .selproj .hs-all{font-family:'Manrope','Cairo',sans-serif}
-.selproj.hs-js .hs-wrap{height:320vh}
-.selproj.hs-js .hs-view{position:sticky;top:0;height:100vh;height:100svh;overflow-x:clip;overflow-y:clip;padding:0}
+.selproj.hs-js .hs-wrap{height:min(200vh,2600px)}
+.selproj.hs-js .hs-view{position:sticky;top:max(0px,calc((100svh - 780px)/2));height:min(100svh,780px);overflow-x:clip;overflow-y:clip;padding:0}
 @media (max-width:900px){
   .selproj .hs-card img{height:260px}
   .selproj .hs-card,.selproj .hs-all{flex-basis:min(84vw,460px)}
@@ -468,9 +468,8 @@ html[lang="en"] .more-link:hover .arr{transform:translateX(6px)}
   .rev-marq{overflow-x:auto}
 }
 
-/* ---- 5 — engineering: all 6 services read fully, no accordion ---- */
-.svc .svc-head{display:grid;grid-template-columns:64px 1fr;align-items:start;gap:16px;background:none;border:0;padding:28px 0;text-align:start;width:100%}
-.svc .svc-body{max-height:none;overflow:visible}
+/* ---- 5 — engineering accordion (v8.10): restored, single-open, first row open ---- */
+/* (v8.6 static override removed; the .svc.acc rules above govern the accordion) */
 
 /* ---- 6 — process: one continuous line that fills on scroll, dots activate ---- */
 .steps .step{position:relative}
@@ -527,10 +526,11 @@ html[lang="ar"] .selproj .hs-card figcaption .hs-meta{letter-spacing:0}
 
 /* ---- 8 — what-we-do: compact ---- */
 .wwd{margin-top:28px;gap:20px}
-.wwd img{height:220px}
-.wwd .body{padding:20px}
-.wwd h3{font-size:22px}
+.wwd img{height:180px}
+.wwd .body{padding:16px 18px}
+.wwd h3{font-size:20px}
 .wwd ul{margin-top:10px}
+@media(max-width:900px){.wwd img{height:170px}.wwd .body{padding:14px 16px}}
 .wwd li{padding:5px 0 5px 22px}
 .wwd li:before{top:13px}
 .wwd a.more{margin-top:12px}
