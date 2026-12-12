@@ -34,8 +34,17 @@ nav.main a:hover,nav.main a.active{color:var(--accent-t)}
 .lang:hover{color:var(--accent-t)}
 .burger{display:none;background:none;border:0;font-size:26px;cursor:pointer;margin-inline-start:auto}
 /* hero */
-.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;padding:0;border-top:0}
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;padding:0;border-top:0;background:var(--ink)}
 .hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* v8.20 — video-only hero: the dusk photo must never flash before the video.
+   The img is hidden whenever JS runs; it returns only as the fallback when the
+   video cannot play (reduced motion, or load error via .hero-video-failed).
+   The video fades in on .on (added by JS at loadeddata/canplay); before that
+   the hero is clean dark navy, with the H1/stats visible from the first paint. */
+html.js .hero img.bg{display:none}
+html.js .hero video.bgv{opacity:0;transition:opacity .8s var(--ease)}
+html.js .hero video.bgv.on{opacity:1}
+html.js .hero.hero-video-failed img.bg{display:block}
 /* v8.18 — hero video on mobile, New Pool style: one landscape clip, absolute
    inset 0, object-fit:cover — the portrait crop is the center slice of the
    1280x720 frame. New Pool does exactly this (hero-master.mp4 1280x720, one
@@ -523,11 +532,18 @@ html[dir="rtl"] .rev-marq .rev-grid{animation-name:revscroll-rtl}
 /* ---- 6 — process: one continuous line that fills on scroll, dots activate ---- */
 .steps .step{position:relative}
 .steps.in .step::before{background:var(--accent);border-color:var(--accent)}
-.steps.in .step:nth-child(1)::before{transition-delay:.2s}
-.steps.in .step:nth-child(2)::before{transition-delay:.55s}
-.steps.in .step:nth-child(3)::before{transition-delay:.9s}
-.steps.in .step:nth-child(4)::before{transition-delay:1.25s}
-.steps.in .step:nth-child(5)::before{transition-delay:1.6s}
+/* v8.20 — dot sync: the delay is set per-dot by JS (--dot-delay) from the line's
+   actual arrival time at that dot's real position, through the inverse of the
+   line's ease. The old guessed stagger (.2/.55/.9/1.25/1.6s) assumed a linear
+   line and filled the last dot ~0.9s after the line had passed it. Fallback
+   .2s only covers a no-measurement edge case. */
+.steps.in .step::before{transition-delay:var(--dot-delay,.2s)}
+/* v8.20 — the step dots sit ON the line: the steps must not rise during their
+   reveal. html.js .rv gives every .rv element translateY(28px), which drags
+   each dot 28px off the line at staggered heights while the line fills.
+   Fade in place instead; the hover lift (.step.rv.in:hover, higher
+   specificity) is untouched. */
+html.js .steps .step.rv{transform:none}
 @media(min-width:901px){
   .steps{position:relative}
   .steps::before,.steps::after{content:"";position:absolute;top:0;inset-inline:0;height:2px}
@@ -536,7 +552,10 @@ html[dir="rtl"] .rev-marq .rev-grid{animation-name:revscroll-rtl}
   html[dir="rtl"] .steps::after{transform-origin:100%}
   .steps.in::after{transform:scaleX(1)}
   .steps .step{border-top:0;padding-top:28px}
-  .steps .step::before{content:"";position:absolute;top:-5px;inset-inline-start:0;box-sizing:border-box;width:12px;height:12px;border-radius:50%;background:var(--paper);border:1.5px solid var(--muted);transition:background .3s var(--ease),border-color .3s var(--ease)}
+  /* v8.20 — self-centring dot: top:1px is the line's centre (2px line at top:0)
+     and translateY(-50%) puts the dot's centre on it whatever the dot's height
+     is, so a border/box-sizing change can never drift it off the line again. */
+  .steps .step::before{content:"";position:absolute;top:1px;transform:translateY(-50%);inset-inline-start:0;box-sizing:border-box;width:12px;height:12px;border-radius:50%;background:var(--paper);border:1.5px solid var(--muted);transition:background .3s var(--ease),border-color .3s var(--ease)}
 }
 @media(min-width:521px) and (max-width:900px){
   .steps .step{border-top:0;padding-top:26px}
@@ -680,11 +699,9 @@ header[data-theme="band"]{background:rgba(217,237,247,.94);backdrop-filter:blur(
   .steps.in::after{transform:scaleY(1)}
   .steps .step{border-top:0;padding-top:0}
   .steps .step::before{content:"";position:absolute;inset-inline-start:-28px;top:6px;box-sizing:border-box;width:12px;height:12px;border-radius:50%;background:var(--paper);border:1.5px solid var(--muted);transition:background .3s var(--ease),border-color .3s var(--ease)}
-  .steps.in .step:nth-child(1)::before{transition-delay:.15s}
-  .steps.in .step:nth-child(2)::before{transition-delay:.45s}
-  .steps.in .step:nth-child(3)::before{transition-delay:.75s}
-  .steps.in .step:nth-child(4)::before{transition-delay:1.05s}
-  .steps.in .step:nth-child(5)::before{transition-delay:1.35s}
+  /* v8.20 — the per-dot delay lives in --dot-delay (set by JS from the line's
+     arrival time); the old guessed stagger (.15/.45/.75/1.05/1.35s) is removed
+     so it cannot override the var (it had higher specificity). */
 }
 
 /* ---- E — marquee edge fade (NP language) on strip + marquees ----
@@ -787,6 +804,11 @@ details[open ]>p{animation:faqIn .35s var(--ease)}
    mark fades out on the open row (live: opacity 0, not a minus). */
 .wwdsw-acc{--wwdsw-gap:clamp(24px,3vw,44px);--wwdsw-strip:clamp(84px,7vw,112px);margin-top:40px;display:flex;gap:var(--wwdsw-gap);align-items:stretch;flex-wrap:nowrap}
 .wwdsw-item{width:calc((100% - var(--wwdsw-gap)) / 2);border-top:1px solid var(--line);min-width:0;flex:none;transition:width .9s var(--ease)}
+/* v8.20 — root cause of the snap: the reveal system adds .rv to the switcher
+   items at runtime, and html.js .rv (0,2,1) beats .wwdsw-item (0,1,0), wiping
+   out the width transition entirely. Restore it here (0,3,1) with the reveal
+   entrance durations (opacity 1s, transform 1.2s) unchanged. */
+html.js .wwdsw-item.rv{transition:width .9s var(--ease),opacity 1s var(--ease),transform 1.2s var(--ease)}
 .wwdsw-item.active{width:calc(100% - var(--wwdsw-gap) - var(--wwdsw-strip))}
 .wwdsw-item:not(.active){width:var(--wwdsw-strip)}
 .wwdsw-head{width:100%;color:inherit;font:inherit;text-align:start;cursor:pointer;background:none;border:0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 clamp(14px,1.4vw,22px);padding:18px 0 22px}
@@ -803,7 +825,7 @@ details[open ]>p{animation:faqIn .35s var(--ease)}
 .wwdsw-item:not(.active) .wwdsw-mark{display:none}
 .wwdsw-panel[hidden]{display:none}
 .wwdsw-panel{display:grid;background:var(--skyband);border:1px solid var(--line);overflow:hidden}
-.wwdsw-panel.active{animation:wwdswIn .55s var(--ease) 0s both}
+.wwdsw-panel.active{animation:wwdswIn .62s var(--ease) .24s both}
 .wwdsw-panel-in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:stretch;gap:clamp(20px,2.4vw,36px);padding-bottom:6px}
 .wwdsw-media{position:relative;min-height:300px;overflow:hidden}
 .wwdsw-panel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
@@ -833,6 +855,10 @@ html[lang="en"] .wwdsw-all a:hover .arr{transform:translateX(6px)}
   .wwdsw-panel.active{grid-template-rows:1fr;animation:none}
   .wwdsw-panel:not(.active){border-width:0}
   .wwdsw-panel-in{grid-template-columns:1fr;padding-bottom:26px;overflow:hidden;min-height:0;transition:opacity .5s var(--ease)}
+  /* v8.20 — mobile inner fade, New Pool timing: the content appears after the
+     rows are ~55% expanded (.24s delay), not from t=0 while the height is
+     still growing. Closing keeps the base .5s no-delay transition. */
+  .wwdsw-panel.active .wwdsw-panel-in{transition:opacity .62s var(--ease) .24s}
   .wwdsw-panel:not(.active) .wwdsw-panel-in{opacity:0}
   .wwdsw-media{height:200px;min-height:0}
   .wwdsw-panel .body{padding:18px 20px}
@@ -903,7 +929,7 @@ footer .social a:hover{color:var(--accent);border-color:var(--accent);transform:
   .gal.night-grid img{height:240px}
   .fq-mark{font-size:72px}
 }
-@media (prefers-reduced-motion:reduce){.hero img.bg{animation:none}.hero video.bgv{display:none}}
+@media (prefers-reduced-motion:reduce){html.js .hero img.bg{display:block;animation:none}.hero video.bgv{display:none}}
 
 /* v8.16b — engineering row photos (Rohan: photos in ALL 6 rows, like NP Hydraulics) + smoother accordion/switcher */
 /* A: 3-photo row inside each open engineering row; .gal class gives the existing lightbox for free */

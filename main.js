@@ -184,12 +184,71 @@ document.querySelectorAll('.pj-filters').forEach(function(bar){
 })();
 // v8.6 — process line fill: add .in to .steps when it scrolls into view
 // (CSS draws the line + activates the dots; reduced-motion shows it filled).
+// v8.20 — dot sync: each dot fills at the exact moment the line reaches it.
+// The line eases (cubic-bezier(.22,1,.36,1)), so the old linear stagger filled
+// the late dots up to ~0.9s after the line had passed them. Derive each dot's
+// delay from its real position (fraction along the line, measured from layout)
+// through the inverse of the line's ease, so line and dots share one timeline.
+function bezierInvEase(f){
+  // Invert the line's ease cubic-bezier(.22,1,.36,1). The ease maps TIME u to
+  // PROGRESS y(t), where the parametric curve is (x(t), y(t)) and x(t)=u. So
+  // given a progress f, find t with y(t)=f, then return x(t) — the time
+  // fraction. (Solving x(u)=f instead inverts the wrong component and lands
+  // ~0.4s late: that is exactly the old stagger's error in another form.)
+  function bx(t){var v=1-t;return 3*v*v*t*0.22+3*v*t*t*0.36+t*t*t;}
+  function by(t){var v=1-t;return 3*v*v*t+3*v*t*t+t*t*t;}
+  var lo=0,hi=1,mid;
+  for(var i=0;i<24;i++){mid=(lo+hi)/2;if(by(mid)<f)lo=mid;else hi=mid;}
+  return bx((lo+hi)/2);
+}
+function syncSteps(st){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var steps=st.querySelectorAll('.step'),r=st.getBoundingClientRect();
+  var w=window.innerWidth,rtl=document.documentElement.dir==='rtl';
+  var i,s,sr,c,frac,arrival;
+  if(w>=901){ // desktop: horizontal line, inset-inline:0, fills from inline-start
+    for(i=0;i<steps.length;i++){s=steps[i];sr=s.getBoundingClientRect();
+      c=rtl?sr.right-6:sr.left+6; // dot centre: 12px dot at the step's inline-start edge
+      frac=rtl?(r.right-c)/r.width:(c-r.left)/r.width;
+      frac=Math.max(0,Math.min(1,frac));
+      arrival=0.2+bezierInvEase(frac)*1.6;
+      s.style.setProperty('--dot-delay',arrival.toFixed(3)+'s');}
+  }else{ // <=900px: vertical line, top:6/bottom:6, fills top-down (1 column)
+    var start=r.top+6,len=r.height-12;
+    if(len<=0)return;
+    for(i=0;i<steps.length;i++){s=steps[i];sr=s.getBoundingClientRect();
+      c=sr.top+12; // dot centre: 12px dot, top:6px within the step
+      frac=Math.max(0,Math.min(1,(c-start)/len));
+      arrival=0.2+bezierInvEase(frac)*1.6;
+      s.style.setProperty('--dot-delay',arrival.toFixed(3)+'s');}
+  }
+}
 document.querySelectorAll('.steps').forEach(function(st){
-  if(!('IntersectionObserver' in window)){st.classList.add('in');return;}
+  if(!('IntersectionObserver' in window)){syncSteps(st);st.classList.add('in');return;}
   var io2=new IntersectionObserver(function(es){
-    es.forEach(function(en){if(en.isIntersecting){st.classList.add('in');io2.disconnect();}});
+    es.forEach(function(en){if(en.isIntersecting){syncSteps(st);st.classList.add('in');io2.disconnect();}});
   },{threshold:.3});
   io2.observe(st);
+});
+// v8.20 — hero video-only load: fade the video in when its first frame is ready
+// (loadeddata/canplay); the dusk photo (img.bg) is hidden by CSS whenever JS
+// runs, and returns only if the video fails (hero-video-failed) or under
+// reduced motion (CSS). If the video is already buffered, show it at once.
+document.querySelectorAll('.hero video.bgv').forEach(function(v){
+  var hero=v.closest('.hero');
+  function show(){v.classList.add('on');}
+  function fail(){if(hero)hero.classList.add('hero-video-failed');}
+  if(v.readyState>=2){show();}
+  else{
+    v.addEventListener('loadeddata',show,{once:true});
+    v.addEventListener('canplay',show,{once:true});
+  }
+  // If the load already failed before this ran (fast 404/abort), the error
+  // events fired before the listeners attached — catch it from the state.
+  if(v.error||v.networkState===3){fail();}
+  v.addEventListener('error',fail,{once:true});
+  var src=v.querySelector('source');
+  if(src)src.addEventListener('error',fail,{once:true});
 });
 // accordion (technical services) — v8.16b: measured max-height so the open row
 // (now taller with photos) never clips and never leaves a gap; .6s var(--ease).
@@ -369,9 +428,11 @@ document.querySelectorAll('.estimator').forEach(function(box){
 })();
 
 // v8.13 — What-we-do switcher (live New Pool mechanism): mobile accordion rows +
-// desktop far-side vertical tabs. Flex width transition .9s; v8.16b crossfade: the
-// newly opened panel fades+rises .55s starting immediately (CSS, no delay) while
-// the closing panel fades out .3s on desktop / collapses .6s on mobile, then hides.
+// desktop far-side vertical tabs. Flex width transition .9s; v8.20 New Pool
+// choreography (measured from newpool.com.sa): the newly opened panel fades+rises
+// .62s after a .24s delay (CSS, fill both) while the closing panel fades out .24s
+// on desktop / collapses .6s on mobile, then hides. The width glide masks the
+// brief blank beat between the two fades — a sequential fade, not a crossfade.
 // Single-open, always one open;
 // clicking the open row is a no-op. Reduced motion: instant, no animation.
 (function(){
@@ -391,8 +452,8 @@ document.querySelectorAll('.estimator').forEach(function(box){
         p.classList.remove('active');
         headOf(other).setAttribute('aria-expanded','false');
         if(reduced){p.hidden=true;return;}
-        if(!mob)p.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-out'});
-        setTimeout(function(){if(!other.classList.contains('active'))p.hidden=true;},mob?620:300);
+        if(!mob)p.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out'});
+        setTimeout(function(){if(!other.classList.contains('active'))p.hidden=true;},mob?620:240);
       });
       var p=panelOf(it);
       p.hidden=false;
