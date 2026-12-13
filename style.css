@@ -585,6 +585,8 @@ section:has(.selproj) h2{font-size:clamp(40px,5.6vw,68px)}
 .selproj .hs-card figcaption .hs-name{color:var(--accent-t);font-weight:800;font-size:18px}
 .selproj .hs-card figcaption .hs-meta{display:block;color:var(--muted);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
 html[lang="ar"] .selproj .hs-card figcaption .hs-meta{letter-spacing:0}
+/* v8.21 — audit #1/#10: letter-spacing breaks Arabic joining; zero it on AR text */
+html[lang="ar"] .kicker, html[lang="ar"] .marq-kick, html[lang="ar"] .wwdsw-all a, html[lang="ar"] .strip{letter-spacing:0}
 .selproj .hs-all{flex:0 0 min(78vw,360px);min-height:340px;border-radius:12px}
 @media (max-width:900px){
   .selproj .hs-card img{height:200px}
@@ -602,6 +604,11 @@ html[lang="ar"] .selproj .hs-card figcaption .hs-meta{letter-spacing:0}
 .wwd li{padding:5px 0;padding-inline-start:22px}
 .wwd li:before{top:calc(5px + .85em - 1px)}
 .wwd a.more{margin-top:12px}
+
+/* v8.21 — audit #8: pin service-card CTA to the card bottom so links align per row */
+.wwd article{display:flex;flex-direction:column}
+.wwd .body{flex:1;display:flex;flex-direction:column}
+.wwd a.more{margin-top:auto}
 
 /* v8.7 — New Pool color-rhythm rebuild + mobile showcase + mobile polish.
    ACCENT DECISION (Rohan 15:02 PKT): SKY BLUE stays, RED IS DROPPED — no red

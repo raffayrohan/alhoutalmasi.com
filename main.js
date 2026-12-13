@@ -367,7 +367,7 @@ document.querySelectorAll('.vid').forEach(function(box){
     idx=(i+figs.length)%figs.length;
     var f=figs[idx],im=f.querySelector('img');
     img.src=fullSrc(im.getAttribute('src'));img.alt=im.getAttribute('alt')||'';
-    var c=f.querySelector('figcaption');cap.textContent=c?c.textContent:'';
+    var c=f.querySelector('figcaption');cap.textContent=c?Array.prototype.map.call(c.childNodes,function(n){return n.textContent.trim();}).filter(Boolean).join(' — '):'';
     dlg.classList.add('open');document.body.style.overflow='hidden';
   }
   function close(){dlg.classList.remove('open');document.body.style.overflow='';}
