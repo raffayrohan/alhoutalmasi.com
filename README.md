@@ -44,7 +44,7 @@ placeholder src, correct `alt`, `loading="lazy"`, exact `width`/`height`, and
 
 ## Verified facts only (do not invent more)
 4.8 stars / 49 Google reviews (verified from Maps listing), Madinah Qurban 42316,
-+966 54 656 5214, management +966 54 724 7472, Instagram whale_pools_2021,
++966 54 656 5214, Instagram whale_pools_2021,
 10-year warranty on finishes/leakage (blueprint claim, not independently verified).
 No prices, brands, projects, or review quotes are claimed anywhere.
 
