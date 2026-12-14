@@ -500,3 +500,51 @@ document.querySelectorAll('.estimator').forEach(function(box){
     items.forEach(function(it){headOf(it).addEventListener('click',function(){open(it);});});
   });
 })();
+
+// v8.24 — hero stat counters (Rohan 2026-12-14): +850 / +20 count up from 0
+// when they scroll into view, once, ~1.4s ease-out. Target + suffix are read
+// from the markup text ("850+"), so swapping in Ahmed's real figures later
+// needs no JS change. Reduced motion / no IntersectionObserver: the final
+// number already in the markup is left untouched.
+(function(){
+  var els=document.querySelectorAll('.hero-stats b');
+  if(!els.length)return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!('IntersectionObserver' in window))return;
+  var items=[];
+  els.forEach(function(b){
+    var m=b.textContent.trim().match(/^([\d,]+)(.*)$/);
+    if(!m)return;
+    var target=parseInt(m[1].replace(/,/g,''),10);
+    if(!isFinite(target))return;
+    var grouped=m[1].indexOf(',')>-1, suffix=m[2]||'';
+    b.setAttribute('aria-label',b.textContent.trim());
+    var span=document.createElement('span');
+    span.setAttribute('aria-hidden','true');
+    span.textContent='0'+suffix;
+    b.textContent='';b.appendChild(span);
+    items.push({span:span,target:target,suffix:suffix,grouped:grouped,done:false});
+  });
+  if(!items.length)return;
+  function fmt(n,grouped){return grouped?n.toLocaleString('en-US'):String(n);}
+  function run(it){
+    if(it.done)return;it.done=true;
+    var dur=1400,t0=null;
+    function frame(t){
+      if(t0===null)t0=t;
+      var p=Math.min((t-t0)/dur,1), e=1-Math.pow(1-p,3);
+      it.span.textContent=fmt(Math.round(it.target*e),it.grouped)+it.suffix;
+      if(p<1)requestAnimationFrame(frame);
+      else it.span.textContent=fmt(it.target,it.grouped)+it.suffix;
+    }
+    requestAnimationFrame(frame);
+  }
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting)return;
+      items.forEach(function(it){if(it.span.parentNode===en.target)run(it);});
+      io.unobserve(en.target);
+    });
+  },{threshold:0.4});
+  els.forEach(function(b){io.observe(b);});
+})();

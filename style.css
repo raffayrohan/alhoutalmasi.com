@@ -974,3 +974,30 @@ footer .social a:hover{color:var(--accent);border-color:var(--accent);transform:
   .svc-photos{opacity:1}
   .wwdsw-item:not(.active) .wwdsw-tab-text{animation:none}
 }
+
+/* v8.24 — mid-range gap (769–1247px): Chrome "desktop site" on a phone renders
+   at ~980px CSS width scaled down, so the desktop 24px gutter reads as
+   edge-to-edge and the 6.4vw H1 spans the full content width (Rohan's phone
+   screenshot 2026-12-14). Wider gutters + fluid type that converges back to
+   the desktop sizes at 1280, so 1280+ and ≤768 are untouched. */
+@media(min-width:769px) and (max-width:1247px){
+  .wrap{padding-inline:44px}
+  .nav{padding-inline:44px;gap:20px}
+  nav.main{gap:20px}
+}
+@media(min-width:769px) and (max-width:1279px){
+  .hero h1{font-size:clamp(44px,calc(8.64vw - 28.7px),84px);max-width:880px}
+  .ph h1{font-size:clamp(38px,calc(7.23vw - 20.9px),72px);max-width:880px}
+}
+@media(min-width:769px) and (max-width:1199px){
+  h2{font-size:clamp(32px,calc(7.27vw - 27.3px),60px)}
+}
+@media(min-width:901px) and (max-width:1100px){
+  .hero .wrap{padding-bottom:64px}
+  .hero-stats{gap:44px}
+}
+/* v8.24 — hero stat counters: gold numbers (v8.16 rule: gold in hairlines,
+   numbers, quote mark), labels stay muted. Tabular figures + min-width so
+   counting never jitters the layout. */
+.hero-stats b{color:var(--gold-l);font-variant-numeric:tabular-nums;min-width:4.2ch}
+.hero-stats b span{font-size:inherit;color:inherit}
