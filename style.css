@@ -911,8 +911,6 @@ footer .social a:hover{color:var(--accent);border-color:var(--accent);transform:
 .soc-ic{width:18px;height:18px;fill:currentColor;vertical-align:-3px}
 .nap a .soc-ic{margin-inline-end:4px}
 /* v8.11 — blog demo badge/banner */
-.demo-badge{display:inline-block;background:var(--skyband);border:1px solid var(--accent);color:var(--accent-t);font-weight:700;font-size:14px;border-radius:999px;padding:8px 16px;margin-bottom:12px}
-.demo-banner{background:var(--skyband);border:1px solid var(--accent);color:var(--ink);font-weight:700;padding:16px 20px;border-radius:12px;margin-bottom:28px}
 @media (prefers-reduced-motion:reduce){
   .wwdsw-panel.active{animation:none}
   .wwdsw-panel img,.wwdsw-head,.wwdsw-item,.wwdsw-panel,.wwdsw-panel-in,.wwdsw-mark:before,.wwdsw-mark:after{transition:none}
