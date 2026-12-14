@@ -159,6 +159,26 @@ details p{color:var(--muted);margin-top:8px;max-width:720px}
 .quote .checks label.on{border-color:var(--accent);background:#e0f2fe}
 .quote .err{color:#b3261e;font-size:14px;margin-top:6px;display:none}
 .quote .est-out{background:var(--paper);border:1px solid var(--line);padding:16px 20px;margin-top:18px;font-size:17px}
+/* v8.23 — G11: review marquee cards are equal-height (row = longest review),
+   so short reviews sat on ~100–150px of empty white at the bottom. Centre the
+   content vertically instead: the empty space now splits evenly top/bottom,
+   every card looks full and the row stays even. All 15 reviews, motion and
+   the distribution chart untouched. */
+.rev-marq .rev{display:flex;flex-direction:column;justify-content:center}
+/* v8.23 — estimator beautify (flat colours only, per v8.4: no gradients, no gold):
+   accent top rule + rounded panel, larger bolder inputs with a visible focus
+   ring, bigger calc button, and the result as a navy bar with the two numbers
+   picked out in sky. The empty result box no longer renders before a calc. */
+.quote.estimator{border-top:3px solid var(--accent);border-radius:14px;padding:36px}
+.estimator input,.estimator select{padding:14px 16px;border-radius:10px;font-size:18px;font-weight:600;background:#fff}
+.estimator input:focus,.estimator select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.estimator .steps-nav .btn{padding:14px 34px;font-size:17px;border-radius:10px}
+.quote .est-out:empty{display:none}
+.quote .est-out:not(:empty){background:var(--ink);color:#fff;border:0;border-radius:10px;padding:20px 22px;font-size:18px;line-height:1.7}
+.quote .est-out .est-num{color:var(--accent-l);font-size:1.3em;font-weight:800;white-space:nowrap}
+.quote .est-out .est-u{white-space:nowrap}
+.quote .est-out.est-err{background:#fdf0ef;color:#b3261e;border:1px solid #f0b6b2;font-size:16px}
+@media(max-width:520px){.quote.estimator{padding:24px 18px}}
 .quote .steps-nav{display:flex;gap:12px;margin-top:24px}
 .quote .qstep{display:none}
 .quote .qstep.on{display:block}

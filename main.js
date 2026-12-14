@@ -385,20 +385,55 @@ document.querySelectorAll('.vid').forEach(function(box){
     });
   });
 })();
-// estimator
+// estimator — v8.23: strict validation + structured result.
+// Bugs fixed vs v8.22: negative L/W gave negative area/volume; D=0 silently
+// became 1.5; D<0 gave negative volume; "8abc"/"8,5" were silently read as 8;
+// huge values (1e999 -> Infinity) threw on toFixed and killed the handler;
+// a failed calc left a stale size in the WhatsApp notes field.
+// Rules: L,W required, 0.5–100 m; D optional (empty = 1.5 m default), 0.3–5 m.
+// Math unchanged: area = L*W (m²), volume = L*W*D (m³), 1 decimal. No prices.
 document.querySelectorAll('.estimator').forEach(function(box){
   var calc=box.querySelector('[data-calc]'),out=box.querySelector('.est-out');
   if(!calc)return;
+  out.setAttribute('aria-live','polite');
+  var NUM=/^-?\d+(\.\d+)?([eE][-+]?\d+)?$/;
+  function readNum(input){
+    var raw=input.value.trim();
+    if(raw==='')return null;                 // empty
+    if(!NUM.test(raw))return NaN;            // "8abc", "8,5", "abc"
+    var n=Number(raw);
+    return isFinite(n)?n:NaN;                // "1e999" -> Infinity -> NaN
+  }
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function fail(msg){
+    out.classList.add('est-err');
+    out.textContent=msg;
+    var form=document.querySelector('.quote-form textarea[name=notes]');
+    if(form&&box._lastNote!==undefined&&form.value===box._lastNote)form.value='';
+  }
   calc.addEventListener('click',function(){
     var t=box.querySelector('select[name=ptype]').value;
-    var L=parseFloat(box.querySelector('input[name=len]').value)||0;
-    var W=parseFloat(box.querySelector('input[name=wid]').value)||0;
-    var D=parseFloat(box.querySelector('input[name=dep]').value)||1.5;
-    if(!L||!W){out.textContent=box.dataset.need||'Enter length and width.';return;}
+    var L=readNum(box.querySelector('input[name=len]'));
+    var W=readNum(box.querySelector('input[name=wid]'));
+    var Draw=box.querySelector('input[name=dep]').value.trim();
+    var D=Draw===''?1.5:readNum(box.querySelector('input[name=dep]'));
+    if(L===null||W===null){fail(box.dataset.need||'Enter length and width.');return;}
+    var bad=box.dataset.bad||'Enter valid numbers: length and width 0.5–100 m, depth 0.3–5 m.';
+    if(isNaN(L)||isNaN(W)||L<0.5||L>100||W<0.5||W>100){fail(bad);return;}
+    if(isNaN(D)||D<0.3||D>5){fail(bad);return;}
     var area=(L*W).toFixed(1),vol=(L*W*D).toFixed(1);
-    out.textContent=box.dataset.out.replace('{t}',t).replace('{a}',area).replace('{v}',vol);
+    out.classList.remove('est-err');
+    var html=esc(box.dataset.out).replace('{t}',esc(t))
+      .replace('{a}','<b class="est-num">'+area+'</b>')
+      .replace('{v}','<b class="est-num">'+vol+'</b>');
+    // keep each number glued to its unit (m²/m³) so narrow screens never
+    // strand the superscript on its own line
+    html=html.replace(/(<b class="est-num">[\d.]+<\/b>) (م²|m²|م³|m³)/g,'<span class="est-u">$1 $2</span>');
+    out.innerHTML=html;
+    var note=box.dataset.note.replace('{t}',t).replace('{a}',area).replace('{v}',vol);
+    box._lastNote=note;
     var form=document.querySelector('.quote-form textarea[name=notes]');
-    if(form)form.value=box.dataset.note.replace('{t}',t).replace('{a}',area).replace('{v}',vol);
+    if(form)form.value=note;
   });
 });
 })();
