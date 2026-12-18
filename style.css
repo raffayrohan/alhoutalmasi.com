@@ -1157,3 +1157,8 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
   header nav.main .menu-social a{min-height:52px;padding:0;font-size:16px}
 }
 html.menu-lock .wa-float{visibility:hidden}
+
+/* v8.31 — About statsbar counters: same gold + tabular treatment as the
+   hero counters (Rohan 2026-12-18). Count-up itself is main.js. */
+.statsbar .stats b{color:var(--gold-l);font-variant-numeric:tabular-nums;min-width:4.2ch}
+html[lang="en"] .statsbar .stats b{font-family:'Manrope','Cairo',sans-serif}
