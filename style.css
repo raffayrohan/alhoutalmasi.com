@@ -1044,3 +1044,65 @@ section:has(.selproj) h2.selproj-title{font-size:clamp(52px,6.5vw,84px);font-wei
   .gal.svc-photos{grid-template-columns:1fr}
   .gal.svc-photos img{height:auto;aspect-ratio:16/10}
 }
+
+/* v8.29 — responsive edge-width fixes from the v8.28 sweep.
+   901–1100px: the centred desktop nav collided with the enlarged brand.
+   Fluidly compact only the header in that band, converging back to the
+   normal desktop sizes by 1100px; 1280px+ is untouched. */
+@media(min-width:901px) and (max-width:1100px){
+  .nav{padding-inline:clamp(28px,calc(8.04vw - 44.4px),44px);gap:14px}
+  .brand{gap:clamp(9px,calc(1.51vw - 4.6px),12px);font-size:clamp(20px,calc(2.01vw + 1.9px),24px)}
+  .brand img{width:clamp(48px,calc(5.03vw + 2.7px),58px);height:clamp(48px,calc(5.03vw + 2.7px),58px)}
+  .brand small{font-size:clamp(12px,calc(1.01vw + 2.9px),14px)}
+  nav.main{gap:clamp(12px,calc(4.02vw - 24.2px),20px)}
+  nav.main a{font-size:clamp(14.5px,calc(.75vw + 7.7px),16px)}
+  .nav .lang{font-size:14px}
+  .nav .btn{padding:10px clamp(18px,calc(4.02vw - 18.2px),26px);font-size:clamp(15px,calc(.5vw + 10.5px),16px)}
+}
+/* Mobile menu button: lines + visible Menu/القائمة label in one deliberate
+   pill. Fluid brand/menu/switcher sizing keeps every header element clear
+   of its neighbour from 320px up; desktop (>900px) is untouched. */
+@media(max-width:900px){
+  .burger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:8px 13px;border:1px solid rgba(127,143,153,.55);border-radius:999px;background:rgba(255,255,255,.07);font:inherit;font-size:15px;font-weight:700;line-height:1;white-space:nowrap}
+  .burger-icon{display:block;font-size:21px;line-height:1}
+  .burger-label{display:block;line-height:1}
+  header.menu-open .burger{background:rgba(11,34,48,.04)}
+}
+@media(max-width:600px){
+  .nav{padding-inline:clamp(12px,calc(5.71vw - 6.3px),16px);gap:clamp(7px,calc(2.86vw - 2.1px),9px)}
+  .brand{gap:clamp(6px,calc(4.29vw - 7.7px),9px);font-size:clamp(15.5px,calc(6.43vw - 5.1px),20px);min-width:0;flex:0 1 auto}
+  .brand img{width:clamp(34px,calc(17.14vw - 20.9px),46px);height:clamp(34px,calc(17.14vw - 20.9px),46px);flex:0 0 clamp(34px,calc(17.14vw - 20.9px),46px)}
+  .burger{gap:6px;padding-inline:clamp(9px,calc(4.29vw - 4.7px),12px);font-size:clamp(13.5px,calc(2.14vw + 6.7px),15px)}
+  .burger-icon{font-size:clamp(19px,calc(2.86vw + 9.9px),21px)}
+  .lang{font-size:clamp(13.5px,calc(1.43vw + 8.9px),14.5px);padding-inline:2px}
+  html[lang="ar"] .brand{font-size:clamp(15px,calc(5.71vw - 3.3px),19px)}
+  html[lang="ar"] .brand img{width:clamp(33px,calc(14.29vw - 12.7px),43px);height:clamp(33px,calc(14.29vw - 12.7px),43px);flex-basis:clamp(33px,calc(14.29vw - 12.7px),43px)}
+  html[lang="ar"] .burger{font-size:clamp(13.5px,calc(1.43vw + 8.9px),14.5px)}
+  html[lang="ar"] .lang{font-size:clamp(13px,calc(1.43vw + 8.4px),14px)}
+}
+@media(min-width:501px) and (max-width:600px){
+  .nav{padding-inline:24px;gap:16px}
+  .brand,html[lang="ar"] .brand{font-size:21px;gap:10px}
+  .brand img,html[lang="ar"] .brand img{width:50px;height:50px;flex-basis:50px}
+}
+/* Button text/icon alignment everywhere: flex-centred label, consistent
+   line-height and minimum height (WhatsApp float, hero/header CTAs,
+   estimator + quote-form buttons, contact buttons, chips and filters). */
+.btn,.pj-filters button,.chips a{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2;text-align:center;vertical-align:middle}
+.btn{min-height:50px}
+.btn svg,.wa-float svg{display:block;flex:0 0 auto}
+.wa-float{line-height:1.2;min-height:50px}
+.estimator .steps-nav .btn{min-height:52px}
+.more-link,.wwd a.more{justify-content:center;gap:6px;line-height:1.2;text-align:center}
+/* ≤900px: keep the open engineering row's rotated + inside the row box.
+   ≤380px: also let its title column shrink instead of pushing the + icon
+   beyond the viewport. */
+@media(max-width:900px){
+  .svc.acc .svc-head{padding-inline-end:8px}
+}
+@media(max-width:380px){
+  .svc.acc .svc-head{grid-template-columns:42px minmax(0,1fr) auto;column-gap:10px}
+  .svc-head .svc-name{font-size:21px}
+  .svc-head .svc-name,.svc-head .svc-desc{min-width:0;overflow-wrap:break-word}
+  .svc-head .svc-plus{width:34px;height:34px}
+}
