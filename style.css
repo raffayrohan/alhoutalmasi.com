@@ -1106,3 +1106,54 @@ section:has(.selproj) h2.selproj-title{font-size:clamp(52px,6.5vw,84px);font-wei
   .svc-head .svc-name,.svc-head .svc-desc{min-width:0;overflow-wrap:break-word}
   .svc-head .svc-plus{width:34px;height:34px}
 }
+
+/* v8.30 — New Pool header behaviour (Rohan): inside the hero the header is
+   100% transparent — no tint, no gradient, no blur, no divider — so the
+   video and text behind it show clearly. The translucent blur bar only
+   fades in once the hero has scrolled past the header. Menu button is a
+   text-only outlined pill (no burger lines), transparent background. */
+header{transition:background-color .45s ease,border-color .45s ease,border-bottom-width .45s ease,backdrop-filter .45s ease,-webkit-backdrop-filter .45s ease}
+header[data-theme="hero"],header[data-theme="dark"]{background-color:rgba(11,34,48,.9);background-image:none}
+header[data-theme="hero"].is-top{background-color:transparent;background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-width:0;border-bottom-color:transparent;box-shadow:none}
+@media(max-width:900px){
+  .burger{background:transparent;border:1px solid rgba(11,34,48,.38);color:var(--ink);padding-inline:20px;box-shadow:none;text-shadow:none}
+  header[data-theme="hero"] .burger,header[data-theme="dark"] .burger{color:#fff;border-color:rgba(255,255,255,.85);background:transparent}
+  header.menu-open .burger{color:var(--ink);border-color:rgba(11,34,48,.38);background:transparent}
+}
+@media(max-width:600px){
+  .burger{padding-inline:clamp(15px,calc(5.71vw - 3.3px),20px)}
+}
+
+/* v8.30b — New Pool mobile menu: full-screen oil-navy overlay, big white
+   links, Close/إغلاق pill, real social circles at the bottom. Homepage
+   header past the hero is a translucent blur bar (solid only on inner
+   pages). */
+body:has(.hero) header[data-theme="paper"]:not(.menu-open){background-color:rgba(247,245,240,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html.menu-lock,html.menu-lock body{overflow:hidden}
+.menu-social{display:none}
+@media(max-width:900px){
+  header.menu-open{background-color:var(--ink);background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-width:0;border-bottom-color:transparent}
+  header.menu-open .brand{color:#fff}
+  header.menu-open .brand small{color:rgba(255,255,255,.78)}
+  header.menu-open .lang{color:rgba(255,255,255,.9)}
+  header.menu-open .burger{color:#fff;border-color:rgba(255,255,255,.85);background:transparent}
+  .nav .brand,.nav .burger,.nav .lang{position:relative;z-index:2}
+  nav.main{display:flex;position:fixed;inset:0;z-index:1;background:var(--ink);flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;margin:0;padding:118px 30px 34px;border:0;opacity:0;visibility:hidden;transform:translateY(-14px);pointer-events:none;transition:opacity .38s ease,transform .38s ease,visibility 0s linear .38s}
+  nav.main.open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .38s ease,transform .38s ease}
+  nav.main a{color:#fff;font-size:clamp(30px,8.4vw,40px);font-weight:800;line-height:1.25;min-height:56px;padding:6px 0;display:flex;align-items:center;text-align:start}
+  nav.main a::after{display:none}
+  nav.main a:hover,nav.main a.active{color:var(--accent-l)}
+  .menu-social{display:flex;gap:14px;margin-top:auto;padding-top:28px}
+  .menu-social a{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;min-height:52px;padding:0;border:1px solid rgba(255,255,255,.42);border-radius:50%;color:#fff}
+  .menu-social a:hover{color:var(--accent-l);border-color:var(--accent-l)}
+  .menu-social svg{width:24px;height:24px;fill:currentColor;display:block}
+}
+@media (prefers-reduced-motion: reduce){
+  nav.main{transition:none}
+}
+@media(max-width:900px){
+  header.menu-open nav.main a{color:#fff}
+  header.menu-open nav.main a:hover,header.menu-open nav.main a.active{color:var(--accent-l)}
+  header nav.main .menu-social a{min-height:52px;padding:0;font-size:16px}
+}
+html.menu-lock .wa-float{visibility:hidden}
