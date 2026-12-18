@@ -999,3 +999,48 @@ footer .social a:hover{color:var(--accent);border-color:var(--accent);transform:
    counting never jitters the layout. */
 .hero-stats b{color:var(--gold-l);font-variant-numeric:tabular-nums;min-width:4.2ch}
 .hero-stats b span{font-size:inherit;color:inherit}
+
+
+/* v8.27 — Ahmed video notes: bigger logo/type, transparent homepage header,
+   New Pool-scale selected projects, larger service/engineering photos. */
+.brand{gap:12px;font-size:24px;font-weight:900}
+.brand img{width:58px;height:58px;object-fit:contain}
+.brand small{font-size:14px;font-weight:600}
+.nav{padding-top:8px;padding-bottom:8px}
+header{transition:background .45s ease,border-color .45s ease,backdrop-filter .45s ease}
+header[data-theme="hero"].is-top{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-color:transparent}
+header[data-theme="hero"].is-top .brand,header[data-theme="hero"].is-top nav.main a,header[data-theme="hero"].is-top .lang,header[data-theme="hero"].is-top .burger{text-shadow:0 1px 12px rgba(11,34,48,.75)}
+header[data-theme="hero"].is-top .brand small{text-shadow:0 1px 10px rgba(11,34,48,.8)}
+.hero .kicker{font-size:15px;font-weight:800;color:#fff}
+.hero h1{font-size:clamp(48px,7.2vw,96px);font-weight:900;line-height:1.04;max-width:980px;letter-spacing:-.015em}
+html[lang="ar"] .hero h1{letter-spacing:0}
+@media(min-width:769px) and (max-width:1279px){
+  .hero h1{font-size:clamp(48px,calc(9.2vw - 22px),92px);max-width:900px}
+}
+@media(max-width:600px){
+  .brand{font-size:21px}
+  .brand img{width:50px;height:50px}
+  .hero h1{font-size:46px}
+  .hero .kicker{font-size:14px}
+}
+section:has(.selproj) h2.selproj-title{font-size:clamp(52px,6.5vw,84px);font-weight:900;max-width:none}
+.selproj .hs-track{gap:24px}
+.selproj .hs-card{flex:0 0 min(46vw,580px);border-radius:16px}
+.selproj .hs-card img{height:500px;border-radius:16px 16px 0 0}
+.selproj .hs-all{flex:0 0 min(46vw,580px);min-height:588px;border-radius:16px}
+.selproj.hs-js .hs-view{height:min(100svh,820px);top:max(0px,calc((100svh - 820px)/2))}
+@media(max-width:900px){
+  section:has(.selproj) h2.selproj-title{font-size:46px}
+  .selproj .hs-card,.selproj .hs-all{flex-basis:min(84vw,420px)}
+  .selproj .hs-card img{height:340px}
+  .selproj .hs-all{min-height:428px}
+}
+.mist-sec .wwd img{height:260px}
+@media(max-width:900px){.mist-sec .wwd img{height:230px}}
+.gal.svc-photos{gap:20px}
+.gal.svc-photos figure{border-radius:12px}
+.gal.svc-photos img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+@media(max-width:900px){
+  .gal.svc-photos{grid-template-columns:1fr}
+  .gal.svc-photos img{height:auto;aspect-ratio:16/10}
+}

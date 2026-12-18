@@ -28,6 +28,7 @@ function applyHeaderTheme(){
       else if(el.classList.contains('band-sec'))theme='band';
     }
   }
+  header.classList.toggle('is-top',theme==='hero'&&window.scrollY<24&&!header.classList.contains('menu-open'));
   header.setAttribute('data-theme',theme);
   header.classList.toggle('is-solid',theme==='paper');
 }

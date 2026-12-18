@@ -1,15 +1,16 @@
 # Al Hout Almasi — alhoutalmasi.com (v3)
 
-Luxury Arabic-first bilingual static site (GitHub Pages). **NO photos in v3** — the
+Luxury bilingual static site (GitHub Pages), English by default. **NO photos in v3** — the
 design is pure CSS art (navy/gold/aqua gradients, animated waves, gold particles,
 diamond motifs) with clearly labelled photo slots. Rohan supplies real client
 photos later; see "Adding client photos" below.
 
 ## Structure
-- Arabic (default, RTL): 10 pages at root — `index, pools, equipment, fountains,
-  sauna-steam, maintenance, landscape-mist, projects, about, contact/`
-- English (LTR): same 10 pages under `en/` — language switcher (العربية | English)
+- English (default, LTR): 20 pages at root — home, services, projects, blog,
+  area pages, about, contact, privacy, story (v8.28 swap, 2026-12-18).
+- Arabic (RTL): same 20 pages under `ar/` — language switcher (العربية | English)
   on every page links to the matching page in the other language.
+- Old `/en/...` URLs are redirect stubs to the root English pages.
 - Shared: `style.css` (v3, ~27 KB), `main.js` (v3, ~5.2 KB vanilla, no libraries),
   `CNAME`, `sitemap.xml` (20 URLs), `robots.txt`.
 
