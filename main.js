@@ -526,13 +526,15 @@ document.querySelectorAll('.estimator').forEach(function(box){
 })();
 
 // v8.24 hero stat counters + v8.31 About statsbar counters (Rohan
-// 2026-12-14 / 2026-12-18): numbers count up from 0
+// 2026-12-14 / 2026-12-18) + LOCAL PREVIEW, unpushed: About "Real
+// numbers" qstrip counters (194/15/10/6) added to the same pattern.
+// Numbers count up from 0
 // when they scroll into view, once, ~1.4s ease-out. Target + suffix are read
 // from the markup text ("850+"), so swapping in Ahmed's real figures later
 // needs no JS change. Reduced motion / no IntersectionObserver: the final
 // number already in the markup is left untouched.
 (function(){
-  var els=document.querySelectorAll('.hero-stats b,.statsbar .stats b');
+  var els=document.querySelectorAll('.hero-stats b,.statsbar .stats b,.qstrip b');
   if(!els.length)return;
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(!('IntersectionObserver' in window))return;

@@ -1162,3 +1162,13 @@ html.menu-lock .wa-float{visibility:hidden}
    hero counters (Rohan 2026-12-18). Count-up itself is main.js. */
 .statsbar .stats b{color:var(--gold-l);font-variant-numeric:tabular-nums;min-width:4.2ch}
 html[lang="en"] .statsbar .stats b{font-family:'Manrope','Cairo',sans-serif}
+
+/* LOCAL PREVIEW, unpushed — About "Real numbers" qstrip counters:
+   same tabular, no-jitter treatment as hero/statsbar counters, keeping
+   the existing accent colour and size (gold is for dark bands; on the
+   white qstrip cards it would be low contrast). The b span rule stops
+   the counter's inner span inheriting the label style (.qstrip span).
+   Count-up itself is main.js. */
+.qstrip b{font-variant-numeric:tabular-nums;min-width:3ch}
+html[lang="en"] .qstrip b{font-family:'Manrope','Cairo',sans-serif}
+.qstrip b span{display:inline;margin-top:0;font-size:inherit;color:inherit}
