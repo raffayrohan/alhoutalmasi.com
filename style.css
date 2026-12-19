@@ -1172,3 +1172,57 @@ html[lang="en"] .statsbar .stats b{font-family:'Manrope','Cairo',sans-serif}
 .qstrip b{font-variant-numeric:tabular-nums;min-width:3ch}
 html[lang="en"] .qstrip b{font-family:'Manrope','Cairo',sans-serif}
 .qstrip b span{display:inline;margin-top:0;font-size:inherit;color:inherit}
+
+/* v8.34 — mobile menu butter-smooth (Rohan phone video 2026-12-20).
+   Root cause of the jank: the whole overlay faded opacity 0->1 over
+   .38s (page content peeked through the translucent navy), its
+   translateY(-14px) left a 14px uncovered strip at the bottom, and the
+   header background transitioned separately over .45s (alpha still .99
+   when the overlay finished) while brand/burger colours transitioned
+   over .3s — three unsynced animations. Fix: the navy overlay is solid
+   and full-screen from the first frame (no overlay fade/slide at all);
+   only the links + social row animate (opacity/transform, staggered);
+   the header snaps to navy in the same frame. Closing fades the links
+   out over .18s (JS .closing state, header stays navy) and only then
+   hides the overlay, so nothing peeks at any point. */
+@media(max-width:900px){
+  header.menu-open,header.menu-open a,header.menu-open .burger{transition:none}
+  nav.main{opacity:1;visibility:hidden;transform:none;pointer-events:none;transition:visibility 0s}
+  nav.main.open{visibility:visible;pointer-events:auto;transition:visibility 0s}
+  nav.main.closing{pointer-events:none}
+  nav.main>a,.menu-social{opacity:0;transform:translateY(16px);transition:opacity .32s ease,transform .36s var(--ease)}
+  nav.main.open>a,nav.main.open .menu-social{opacity:1;transform:none}
+  nav.main.open>a:nth-of-type(1){transition-delay:0s}
+  nav.main.open>a:nth-of-type(2){transition-delay:.02s}
+  nav.main.open>a:nth-of-type(3){transition-delay:.04s}
+  nav.main.open>a:nth-of-type(4){transition-delay:.06s}
+  nav.main.open>a:nth-of-type(5){transition-delay:.08s}
+  nav.main.open>a:nth-of-type(6){transition-delay:.1s}
+  nav.main.open .menu-social{transition-delay:.12s}
+  nav.main.closing>a,nav.main.closing .menu-social{opacity:0;transform:translateY(10px);transition:opacity .18s ease,transform .18s ease;transition-delay:0s}
+  header.menu-open nav.main a{transition:opacity .32s ease,transform .36s var(--ease),color .2s ease}
+  header.menu-open nav.main.closing a{transition:opacity .18s ease,transform .18s ease,color .2s ease}
+}
+@media (prefers-reduced-motion: reduce){
+  nav.main,nav.main>a,.menu-social{transition:none}
+}
+
+/* v8.34 — button text optical centring (Rohan: text not centred on his
+   phone). Two causes: (1) <button class="btn"> did not inherit the site
+   font (Next/Back/Calculate rendered in the UA button font, different
+   metrics from the <a class="btn"> CTAs); (2) flex centres the line
+   box, but the glyphs sit ~0.5-1.5px high inside it with Tajawal/
+   Manrope metrics. Fix: inherit the font, and shift the content box
+   down 1px with asymmetric block padding (min-heights dominate, so
+   button heights do not change). */
+.btn{font-family:inherit;padding-top:13px;padding-bottom:11px}
+.estimator .steps-nav .btn{padding-top:15px;padding-bottom:13px}
+.wa-float{padding-top:14px;padding-bottom:12px}
+.pj-filters button,.chips a{padding-top:11px;padding-bottom:9px}
+@media(max-width:520px){.wa-float{padding-top:13px;padding-bottom:11px}}
+@media(max-width:900px){.burger{padding-top:9px;padding-bottom:7px}}
+@media(min-width:901px) and (max-width:1100px){.nav .btn{padding-top:11px;padding-bottom:9px}}
+
+@media(max-width:900px){
+  nav.main a:focus-visible{outline:2px solid var(--accent-l);outline-offset:4px;border-radius:8px}
+}

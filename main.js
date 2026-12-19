@@ -283,19 +283,62 @@ if(b&&n){
   soc.appendChild(waA);
   document.querySelectorAll('footer .social a').forEach(function(x){soc.appendChild(x.cloneNode(true));});
   n.appendChild(soc);
-  function setMenu(o){
-    n.classList.toggle('open',o);
+  // v8.34 — smooth menu: overlay is solid from the first frame (CSS);
+  // JS owns the closing state so the header stays navy while the links
+  // fade out (.18s), then the overlay hides and the header theme fades
+  // back. Scroll lock compensates the scrollbar width so nothing jumps.
+  var menuOpen=false,menuTimer=null;
+  var reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  function lockScroll(o){
+    if(o){
+      var sw=window.innerWidth-document.documentElement.clientWidth;
+      if(sw>0){document.body.style.paddingRight=sw+'px';if(header)header.style.paddingRight=sw+'px';}
+      document.documentElement.classList.add('menu-lock');
+    }else{
+      document.documentElement.classList.remove('menu-lock');
+      document.body.style.paddingRight='';
+      if(header)header.style.paddingRight='';
+    }
+  }
+  function menuLabel(o){
     b.setAttribute('aria-expanded',o?'true':'false');
     b.setAttribute('aria-label',o?closeText:openText);
     if(mLabel)mLabel.textContent=o?closeText:openText;
-    document.documentElement.classList.toggle('menu-lock',o);
-    if(header){header.classList.toggle('menu-open',o);applyHeaderTheme();}
-    if(o){var f=n.querySelector('a');if(f)f.focus({preventScroll:true});}
   }
-  b.addEventListener('click',function(){setMenu(!n.classList.contains('open'));});
+  function finishClose(){
+    menuTimer=null;
+    n.classList.remove('open','closing');
+    lockScroll(false);
+    if(header){header.classList.remove('menu-open');applyHeaderTheme();}
+  }
+  function setMenu(o,focusFirst){
+    if(o){
+      if(menuTimer){clearTimeout(menuTimer);menuTimer=null;}
+      menuOpen=true;
+      n.classList.remove('closing');
+      n.classList.add('open');
+      menuLabel(true);
+      lockScroll(true);
+      if(header){header.classList.add('menu-open');applyHeaderTheme();}
+      if(focusFirst){var f=n.querySelector('a');if(f)f.focus({preventScroll:true});}
+    }else{
+      if(!menuOpen)return;
+      menuOpen=false;
+      menuLabel(false);
+      if(reduceMotion.matches||window.innerWidth>900){finishClose();return;}
+      n.classList.add('closing');
+      menuTimer=setTimeout(finishClose,200);
+    }
+  }
+  b.addEventListener('click',function(e){setMenu(!menuOpen,e.detail===0);});
   n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){setMenu(false);});});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&n.classList.contains('open')){setMenu(false);b.focus();}});
-  window.addEventListener('resize',function(){if(window.innerWidth>900&&n.classList.contains('open'))setMenu(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menuOpen){setMenu(false);b.focus();}});
+  window.addEventListener('resize',function(){
+    if(window.innerWidth>900&&(menuOpen||menuTimer)){
+      if(menuTimer){clearTimeout(menuTimer);menuTimer=null;}
+      menuOpen=false;menuLabel(false);finishClose();
+    }
+  });
 }
 // v8.9 — novalidate: native validation on hidden-step controls used to kill
 // the submit silently (contact form: invalid email / empty city). The JS
