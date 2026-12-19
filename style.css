@@ -1226,3 +1226,35 @@ html[lang="en"] .qstrip b{font-family:'Manrope','Cairo',sans-serif}
 @media(max-width:900px){
   nav.main a:focus-visible{outline:2px solid var(--accent-l);outline-offset:4px;border-radius:8px}
 }
+
+/* v8.35 — About "Our office" beautified (Rohan: plain text block with
+   underlined link soup looked bad). Ordered icon rows in a white card,
+   Maps/Instagram/TikTok as pills. Same information, no new details. */
+.office-card{margin-top:36px;background:var(--white);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,3.5vw,40px);box-shadow:0 28px 52px -36px rgba(11,34,48,.35)}
+.office-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 44px}
+.office-row{display:flex;gap:16px;align-items:flex-start;min-height:44px;padding:18px 14px;border-radius:16px;text-decoration:none;color:inherit}
+a.office-row{transition:background-color .3s ease}
+a.office-row:hover{background:var(--mist)}
+.office-ic{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:var(--mist);color:var(--accent-t);display:flex;align-items:center;justify-content:center}
+.office-ic svg{width:22px;height:22px;display:block}
+.office-lab{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;line-height:1.4}
+html[lang="ar"] .office-lab{letter-spacing:0}
+.office-val{font-size:18px;font-weight:700;line-height:1.55}
+.office-sub{color:var(--muted);font-size:16px;line-height:1.55}
+.office-arrow{margin-inline-start:auto;align-self:center;flex:0 0 auto;color:var(--accent-t);font-weight:800;font-size:19px}
+[dir="rtl"] .office-arrow{transform:scaleX(-1)}
+.office-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;padding-top:26px;border-top:1px solid var(--line)}
+.office-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:13px 24px 11px;border-radius:999px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;line-height:1.2;transition:background-color .3s ease,color .3s ease,border-color .3s ease}
+.office-btn svg{width:19px;height:19px;flex:0 0 auto;display:block}
+.office-btn:hover{background:var(--ink);color:#fff}
+.office-btn-maps{background:var(--ink);color:#fff}
+.office-btn-maps:hover{background:var(--accent-t);border-color:var(--accent-t)}
+@media(max-width:820px){
+  .office-grid{grid-template-columns:1fr;gap:0}
+  .office-row{padding:16px 8px}
+}
+@media(max-width:520px){
+  .office-card{border-radius:20px}
+  .office-actions{flex-direction:column;align-items:stretch}
+  .office-btn{width:100%}
+}
