@@ -231,25 +231,88 @@ document.querySelectorAll('.steps').forEach(function(st){
   },{threshold:.3});
   io2.observe(st);
 });
-// v8.20 — hero video-only load: fade the video in when its first frame is ready
-// (loadeddata/canplay); the dusk photo (img.bg) is hidden by CSS whenever JS
-// runs, and returns only if the video fails (hero-video-failed) or under
-// reduced motion (CSS). If the video is already buffered, show it at once.
-document.querySelectorAll('.hero video.bgv').forEach(function(v){
-  var hero=v.closest('.hero');
-  function show(){v.classList.add('on');}
-  function fail(){if(hero)hero.classList.add('hero-video-failed');}
-  if(v.readyState>=2){show();}
-  else{
-    v.addEventListener('loadeddata',show,{once:true});
-    v.addEventListener('canplay',show,{once:true});
+// v8.36 — hero video sequence: Ahmed's two final clips play one after the
+// other in a continuous loop (pool first, then fountain), crossfading ~600ms
+// on each switch. The dusk photo (img.bg) is hidden by CSS whenever JS runs,
+// and returns only if the first video fails (hero-video-failed) or under
+// reduced motion (CSS). The second clip ships preload="metadata" and only
+// downloads in full once the first is playing, so mobile data is not hit
+// with both files at once. If the second clip fails, the first loops alone.
+document.querySelectorAll('.hero').forEach(function(hero){
+  var vids=hero.querySelectorAll('video.bgv');
+  if(!vids.length)return;
+  var a=vids[0],b=vids[1]||null,current=a,switching=false;
+  var broken=new Map([[a,false],[b,!b]]);
+  function show(v){v.classList.add('on');}
+  function failFirst(){hero.classList.add('hero-video-failed');}
+  function srcError(v,fn){
+    v.addEventListener('error',fn,{once:true});
+    var s=v.querySelector('source');
+    if(s)s.addEventListener('error',fn,{once:true});
+    if(v.error||v.networkState===3)fn();
   }
-  // If the load already failed before this ran (fast 404/abort), the error
-  // events fired before the listeners attached — catch it from the state.
-  if(v.error||v.networkState===3){fail();}
-  v.addEventListener('error',fail,{once:true});
-  var src=v.querySelector('source');
-  if(src)src.addEventListener('error',fail,{once:true});
+  if(a.readyState>=2)show(a);
+  else{
+    a.addEventListener('loadeddata',function(){show(a);},{once:true});
+    a.addEventListener('canplay',function(){show(a);},{once:true});
+  }
+  srcError(a,failFirst);
+  if(b){
+    srcError(b,function(){broken.set(b,true);});
+    // Start fetching the second clip only after the first is playing.
+    // (Check immediately too: on a fast connection the first clip can
+    // already be playing before this script runs.)
+    var secondStarted=false;
+    function startSecond(){
+      if(secondStarted)return;secondStarted=true;
+      if(b.preload!=='auto'){b.preload='auto';b.load();}
+    }
+    if(!a.paused&&a.readyState>=3)startSecond();
+    else a.addEventListener('playing',startSecond,{once:true});
+  }
+  function loopAlone(v){
+    // Partner clip unusable: keep this one looping by itself.
+    v.currentTime=0;
+    var p=v.play();if(p&&p.catch)p.catch(function(){});
+  }
+  function switchTo(next,prev){
+    if(switching)return;
+    switching=true;
+    next.currentTime=0;
+    var p=next.play();if(p&&p.catch)p.catch(function(){});
+    var faded=false;
+    function fade(){
+      if(faded)return;faded=true;
+      next.classList.add('top','on');
+      current=next;
+      setTimeout(function(){
+        prev.classList.remove('on','top');
+        prev.pause();
+        try{prev.currentTime=0;}catch(e){}
+        switching=false;
+      },650);
+    }
+    if(next.readyState>=3)fade();
+    else{
+      next.addEventListener('canplay',fade,{once:true});
+      // Slow network / broken clip: never sit on a frozen last frame.
+      setTimeout(function(){
+        if(faded)return;
+        next.removeEventListener('canplay',fade);
+        broken.set(next,true);switching=false;
+        loopAlone(prev);
+      },4000);
+    }
+  }
+  [a,b].forEach(function(v){
+    if(!v)return;
+    v.addEventListener('ended',function(){
+      if(v!==current)return;
+      var next=(v===a)?b:a;
+      if(!next||broken.get(next))loopAlone(v);
+      else switchTo(next,v);
+    });
+  });
 });
 // accordion (technical services) — v8.16b: measured max-height so the open row
 // (now taller with photos) never clips and never leaves a gap; .6s var(--ease).
