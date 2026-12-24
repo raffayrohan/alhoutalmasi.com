@@ -651,6 +651,7 @@ document.querySelectorAll('.estimator').forEach(function(box){
     var target=parseInt(m[1].replace(/,/g,''),10);
     if(!isFinite(target))return;
     var grouped=m[1].indexOf(',')>-1, suffix=m[2]||'';
+    b.setAttribute('role','img');
     b.setAttribute('aria-label',b.textContent.trim());
     var span=document.createElement('span');
     span.setAttribute('aria-hidden','true');

@@ -48,8 +48,9 @@ html.js .hero video.bgv.on{opacity:1}
    incoming clip crossfades over the outgoing one (.top), shade and text stay
    above both. .bgv-b starts hidden even without JS. */
 .hero video.bgv-b{opacity:0}
-.hero video.bgv.top{z-index:1}
-.hero .shade{z-index:2}
+.hero video.bgv{z-index:1}
+.hero video.bgv.top{z-index:2}
+.hero .shade{z-index:3}
 html.js .hero.hero-video-failed img.bg{display:block}
 /* v8.18 — hero video on mobile, New Pool style: one landscape clip, absolute
    inset 0, object-fit:cover — the portrait crop is the center slice of the
@@ -59,7 +60,7 @@ html.js .hero.hero-video-failed img.bg{display:block}
    so the H1 stays readable. Reduced-motion: photo. */
 .hero video.bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero .shade{position:absolute;inset:0;background:linear-gradient(rgba(11,34,48,.78),rgba(11,34,48,.55) 26%,rgba(11,34,48,.55))}
-.hero .wrap{position:relative;z-index:3;color:#fff;padding-top:120px;padding-bottom:72px;width:100%}
+.hero .wrap{position:relative;z-index:4;color:#fff;padding-top:120px;padding-bottom:72px;width:100%}
 .hero .kicker{color:#d8dee2}
 .hero h1{font-size:clamp(44px,6.4vw,84px);line-height:1.08;max-width:900px;color:#fff;text-wrap:balance}
 .hero h1 em{color:var(--accent-l)}
@@ -1264,3 +1265,26 @@ html[lang="ar"] .office-lab{letter-spacing:0}
   .office-actions{flex-direction:column;align-items:stretch}
   .office-btn{width:100%}
 }
+
+/* v8.37 revised — hero video fit. Ahmed: video looked zoomed-in on the
+   phone. Rohan: mobile must look like desktop — full-bleed video with the
+   headline overlaid, pretty — just less zoomed. Portrait hero height drops
+   from 100svh to 84svh, so more of the 16:9 frame width shows (390x844:
+   ~26% -> ~31%) while it still feels full-screen. Per-clip object-position
+   keeps the subject in the clear zone above the headline. No blur, no card,
+   no separate video band. */
+@media (max-aspect-ratio:1/1){
+  .hero{min-height:84vh;min-height:84svh}
+  .hero video.bgv-a{object-position:50% 34%}
+  .hero video.bgv-b{object-position:50% 42%}
+  .hero .shade{background:linear-gradient(rgba(11,34,48,.62),rgba(11,34,48,.30) 28%,rgba(11,34,48,.48) 58%,rgba(11,34,48,.90))}
+  .hero .wrap{padding-top:110px;padding-bottom:34px}
+  .hero h1{font-size:clamp(38px,11vw,54px)}
+  .hero p.lede{margin-top:14px}
+  .hero .cta-row{margin-top:20px}
+  .hero-stats{margin-top:22px;padding-top:16px}
+}
+/* v8.37 — accessibility: footer copy links underlined (not colour-only);
+   WhatsApp float gets ink text on the brand green (8.2:1, was white 2.0:1) */
+footer .copy a{text-decoration:underline;text-underline-offset:3px}
+.wa-float{color:var(--ink)}
