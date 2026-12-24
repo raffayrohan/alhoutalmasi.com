@@ -231,55 +231,86 @@ document.querySelectorAll('.steps').forEach(function(st){
   },{threshold:.3});
   io2.observe(st);
 });
-// v8.36 — hero video sequence: Ahmed's two final clips play one after the
+// v8.38 — hero video sequence: Ahmed's two final clips play one after the
 // other in a continuous loop (pool first, then fountain), crossfading ~600ms
-// on each switch. The dusk photo (img.bg) is hidden by CSS whenever JS runs,
-// and returns only if the first video fails (hero-video-failed) or under
-// reduced motion (CSS). The second clip ships preload="metadata" and only
-// downloads in full once the first is playing, so mobile data is not hit
-// with both files at once. If the second clip fails, the first loops alone.
+// on each switch. Ahmed reported stutter on his phone, so: (1) small screens
+// and slow connections get capped-bitrate 720p mobile encodes (~1.6 Mbps,
+// same resolution, frame-checked against the desktop files) instead of the
+// ~2.4 Mbps desktop files; the source is chosen in JS before any download,
+// so only one version ever transfers; (2) the second clip only starts
+// downloading once the first has a healthy buffer ahead, so the two never
+// fight for bandwidth while the first is playing; (3) playback pauses when
+// the hero is off-screen or the tab is hidden, and the hidden clip is always
+// paused, so only one video decodes at a time outside the brief crossfade;
+// (4) reduced-motion visitors download nothing (photo shows via CSS).
+// The dusk photo (img.bg) returns only if the first video fails
+// (hero-video-failed) or under reduced motion. If the second clip fails,
+// the first loops alone. Source choice is made once at load; rotating or
+// resizing mid-visit does not swap files.
 document.querySelectorAll('.hero').forEach(function(hero){
   var vids=hero.querySelectorAll('video.bgv');
   if(!vids.length)return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var conn=navigator.connection||{};
+  var slowNet=!!conn.saveData||/^(slow-)?2g$|^3g$/.test(conn.effectiveType||'');
+  var smallScreen=window.matchMedia&&(matchMedia('(max-width:900px)').matches||
+    (matchMedia('(pointer:coarse)').matches&&matchMedia('(max-width:1280px)').matches));
+  var useMobile=!!(smallScreen||slowNet);
   var a=vids[0],b=vids[1]||null,current=a,switching=false;
   var broken=new Map([[a,false],[b,!b]]);
+  var heroVisible=true,docVisible=!document.hidden;
+  function pick(v){return (useMobile&&v.getAttribute('data-src-mobile'))||v.getAttribute('data-src');}
   function show(v){v.classList.add('on');}
   function failFirst(){hero.classList.add('hero-video-failed');}
-  function srcError(v,fn){
-    v.addEventListener('error',fn,{once:true});
-    var s=v.querySelector('source');
-    if(s)s.addEventListener('error',fn,{once:true});
-    if(v.error||v.networkState===3)fn();
+  function play(v){var p=v.play();if(p&&p.catch)p.catch(function(){});}
+  function syncPlay(){
+    if(switching)return;
+    if(heroVisible&&docVisible){if(current.paused&&!current.ended)play(current);}
+    else if(!current.paused)current.pause();
   }
-  if(a.readyState>=2)show(a);
-  else{
-    a.addEventListener('loadeddata',function(){show(a);},{once:true});
-    a.addEventListener('canplay',function(){show(a);},{once:true});
-  }
-  srcError(a,failFirst);
+  a.src=pick(a);a.preload='auto';a.load();
+  if(b){b.src=pick(b);b.preload='none';}
+  a.addEventListener('loadeddata',function(){show(a);},{once:true});
+  a.addEventListener('canplay',function(){show(a);},{once:true});
+  a.addEventListener('error',failFirst,{once:true});
+  if(b)b.addEventListener('error',function(){broken.set(b,true);},{once:true});
+  play(a);
   if(b){
-    srcError(b,function(){broken.set(b,true);});
-    // Start fetching the second clip only after the first is playing.
-    // (Check immediately too: on a fast connection the first clip can
-    // already be playing before this script runs.)
+    // Start fetching the second clip only once the first is playing with a
+    // healthy buffer ahead of the playhead (or well into the clip), so its
+    // download never starves the clip on screen.
     var secondStarted=false;
     function startSecond(){
       if(secondStarted)return;secondStarted=true;
-      if(b.preload!=='auto'){b.preload='auto';b.load();}
+      b.preload='auto';b.load();
     }
-    if(!a.paused&&a.readyState>=3)startSecond();
-    else a.addEventListener('playing',startSecond,{once:true});
+    function bufferAhead(){
+      try{
+        for(var i=0;i<a.buffered.length;i++){
+          if(a.buffered.start(i)<=a.currentTime+0.1)return a.buffered.end(i)-a.currentTime;
+        }
+      }catch(e){}
+      return 0;
+    }
+    function maybeStartSecond(){
+      if(secondStarted)return;
+      if((!a.paused&&bufferAhead()>=10)||a.currentTime>=25)startSecond();
+    }
+    a.addEventListener('playing',maybeStartSecond);
+    a.addEventListener('progress',maybeStartSecond);
+    a.addEventListener('timeupdate',maybeStartSecond);
+    setTimeout(startSecond,30000);
   }
   function loopAlone(v){
     // Partner clip unusable: keep this one looping by itself.
     v.currentTime=0;
-    var p=v.play();if(p&&p.catch)p.catch(function(){});
+    play(v);
   }
   function switchTo(next,prev){
     if(switching)return;
     switching=true;
     next.currentTime=0;
-    var p=next.play();if(p&&p.catch)p.catch(function(){});
+    play(next);
     var faded=false;
     function fade(){
       if(faded)return;faded=true;
@@ -290,6 +321,7 @@ document.querySelectorAll('.hero').forEach(function(hero){
         prev.pause();
         try{prev.currentTime=0;}catch(e){}
         switching=false;
+        syncPlay();
       },650);
     }
     if(next.readyState>=3)fade();
@@ -312,6 +344,14 @@ document.querySelectorAll('.hero').forEach(function(hero){
       if(!next||broken.get(next))loopAlone(v);
       else switchTo(next,v);
     });
+  });
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      heroVisible=es[0].isIntersecting;syncPlay();
+    },{threshold:0.05}).observe(hero);
+  }
+  document.addEventListener('visibilitychange',function(){
+    docVisible=!document.hidden;syncPlay();
   });
 });
 // accordion (technical services) — v8.16b: measured max-height so the open row
