@@ -1288,3 +1288,35 @@ html[lang="ar"] .office-lab{letter-spacing:0}
    WhatsApp float gets ink text on the brand green (8.2:1, was white 2.0:1) */
 footer .copy a{text-decoration:underline;text-underline-offset:3px}
 .wa-float{color:var(--ink)}
+
+/* v8.39 — valid pain-point fixes Dec 26: accessibility, complete nav, sticky mobile CTA */
+.skip-link{position:absolute;top:-60px;inset-inline-start:16px;z-index:100;background:var(--ink);color:#fff;padding:10px 18px;border-radius:0 0 12px 12px;font-weight:700;text-decoration:none;transition:top .25s ease}
+.skip-link:focus{top:0}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.gal figure[tabindex]{cursor:pointer}
+.mobile-cta{display:none}
+@media(min-width:901px){
+  nav.main{gap:17px}
+  nav.main a{font-size:15px;white-space:nowrap}
+  .nav{gap:18px}
+}
+@media(min-width:901px) and (max-width:1240px){
+  .brand small{display:none}
+  .nav .btn{padding-inline:18px}
+}
+@media(max-width:900px){
+  nav.main.open>a:nth-of-type(7){transition-delay:.12s}
+  nav.main.open>a:nth-of-type(8){transition-delay:.14s}
+  nav.main.open>a:nth-of-type(9){transition-delay:.16s}
+  nav.main.open>a:nth-of-type(10){transition-delay:.18s}
+  nav.main.open .menu-social{transition-delay:.2s}
+}
+@media(max-width:760px){
+  .mobile-cta{display:grid;grid-template-columns:1fr 1fr;position:fixed;inset-inline:12px;bottom:12px;z-index:70;background:var(--ink);border-radius:999px;padding:6px;box-shadow:0 14px 34px -12px rgba(11,34,48,.55)}
+  .mobile-cta a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:999px;text-decoration:none;font-weight:800;font-size:16px}
+  .mobile-cta .mc-call{color:#fff}
+  .mobile-cta .mc-wa{background:#25D366;color:#06281a}
+  .wa-float{display:none}
+  body{padding-bottom:76px}
+}
+@media (prefers-reduced-motion: reduce){.skip-link{transition:none}}
