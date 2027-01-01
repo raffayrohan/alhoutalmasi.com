@@ -1324,3 +1324,32 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 /* v8.40 company profile download button */
 .btn.gold{background:#C8A24A;border-color:#C8A24A;color:#0B2230}
 .btn.gold:hover{background:#D9BC72;border-color:#D9BC72;color:#0B2230}
+
+/* v8.41 — header nav overlap fix (Rohan live check 2027-01-01). The nav was
+   absolutely centred (v8.6) while brand + 10 items + language + CTA are wider
+   than the space between brand and CTA at every desktop width (EN total
+   ~1255px vs 1152px inner at 1280; AR overlapped too at 980/1280), so the
+   centred nav ran over the brand on one side and the language/CTA on the
+   other. Fix: nav flows in the header flex row between brand and the
+   language/CTA group, header container widened to 1380px, nav gap/font
+   compact fluidly as width shrinks. 901-1240px cannot fit brand + 10 items +
+   language + CTA in one readable row, so there the nav takes its own centred
+   second row under brand/language/CTA — every item stays visible. Mobile
+   (<=900px) untouched. */
+@media(min-width:901px){
+  .nav{max-width:1380px;padding-inline:24px}
+  .brand,.nav .lang,.nav .btn{flex:none}
+  nav.main{position:static;transform:none;margin-inline:auto;gap:clamp(11px,calc(1.8vw - 9px),18px)}
+  nav.main a{font-size:clamp(13.8px,calc(.45vw + 8.2px),15px)}
+  .nav .lang{margin-inline-start:0}
+}
+@media(min-width:901px) and (max-width:1400px){
+  .nav{gap:14px}
+  .nav .btn{padding-inline:20px}
+}
+@media(min-width:901px) and (max-width:1240px){
+  .nav{flex-wrap:wrap;row-gap:0;padding-inline:44px;padding-bottom:12px}
+  .nav .lang{margin-inline-start:auto}
+  nav.main{order:3;flex-basis:100%;justify-content:center;margin-inline:0;padding-top:6px;gap:clamp(14px,2vw,20px)}
+  nav.main a{font-size:15px}
+}
