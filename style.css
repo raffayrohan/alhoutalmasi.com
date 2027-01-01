@@ -1320,3 +1320,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   body{padding-bottom:76px}
 }
 @media (prefers-reduced-motion: reduce){.skip-link{transition:none}}
+
+/* v8.40 company profile download button */
+.btn.gold{background:#C8A24A;border-color:#C8A24A;color:#0B2230}
+.btn.gold:hover{background:#D9BC72;border-color:#D9BC72;color:#0B2230}
